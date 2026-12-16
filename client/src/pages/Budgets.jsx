@@ -2,6 +2,7 @@ import { useState } from 'react'
 import useWorkspaceApi from '../hooks/useWorkspaceApi'
 import useWorkspaceData from '../hooks/useWorkspaceData'
 import LoadState from '../components/LoadState'
+import ServiceInput from '../components/ServiceInput'
 import { money, monthLabel } from '../format'
 import { useCurrency } from '../context/currency'
 import { usd } from '../currency'
@@ -80,14 +81,7 @@ export default function Budgets() {
                 Month
                 <input name="month" type="month" defaultValue={editing?.month || defaultMonth} required />
               </label>
-              <label>
-                Service
-                <input name="service" list="services" placeholder="Entire workspace"
-                  defaultValue={editing?.service} maxLength={250} />
-                <datalist id="services">
-                  {data.options.service.map(name => <option key={name} value={name} />)}
-                </datalist>
-              </label>
+              <ServiceInput services={data.options.service} defaultValue={editing?.service} />
               <label>
                 Limit ({currency.code})
                 <input name="amount" type="number" placeholder="1,000" required min="0.01"

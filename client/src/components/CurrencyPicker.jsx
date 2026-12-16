@@ -4,6 +4,16 @@ import { useCurrency } from '../context/currency'
 
 const names = new Intl.DisplayNames('en', { type: 'currency' })
 
+function symbol(code) {
+  const format = new Intl.NumberFormat('en', {
+    style: 'currency', currency: code, currencyDisplay: 'narrowSymbol',
+  })
+  const parts = format.formatToParts(0)
+  return parts.find(part => part.type === 'currency').value
+}
+
+const options = currencies.map(code => ({ code, symbol: symbol(code), name: names.of(code) }))
+
 export default function CurrencyPicker({ startingPreview }) {
   const { choice, automatic, requested, saving, choose } = useCurrency()
   return (
@@ -13,9 +23,11 @@ export default function CurrencyPicker({ startingPreview }) {
       <ChevronDown size={15} aria-hidden="true" />
       <select aria-label="Display currency" value={choice} disabled={saving || startingPreview}
         onChange={event => choose(event.target.value)}>
-        <option value="auto">Automatic ({automatic})</option>
-        {currencies.map(code => (
-          <option value={code} key={code}>{code} · {names.of(code)}</option>
+        <option value="auto" data-symbol={symbol(automatic)}>Automatic ({automatic})</option>
+        {options.map(item => (
+          <option value={item.code} key={item.code} data-symbol={item.symbol}>
+            {item.code} · {item.name}
+          </option>
         ))}
       </select>
     </div>

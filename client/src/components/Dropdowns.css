@@ -1,0 +1,222 @@
+/* Keep native selection, form reset, type-ahead and screen reader behavior. */
+.shell select {
+  cursor: pointer;
+  font-weight: 600;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.shell select:disabled {
+  cursor: not-allowed;
+}
+
+.shell select:enabled:hover {
+  border-color: #aca6ee;
+}
+
+.currency-picker:hover {
+  background: #e6e4ff;
+}
+
+.service-input {
+  position: relative;
+  min-width: 0;
+  align-self: start;
+}
+
+.service-input input {
+  margin-top: 8px;
+  padding-right: 36px;
+}
+
+.service-input svg {
+  position: absolute;
+  pointer-events: none;
+  right: 13px;
+  bottom: 14px;
+  color: var(--muted);
+}
+
+.service-input ul {
+  list-style: none;
+  position: absolute;
+  z-index: 2;
+  width: 100%;
+  max-height: min(250px, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin: 6px 0 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 4px 10px #28244809, 0 14px 36px #28244821;
+}
+
+.service-input li {
+  cursor: pointer;
+  padding: 11px;
+  border-radius: 9px;
+  font-size: .84rem;
+  font-weight: 580;
+}
+
+.service-input li:hover, .service-input li[aria-selected="true"] {
+  background: var(--pale);
+  color: var(--hover);
+}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .shell select, .shell select::picker(select) {
+    appearance: base-select;
+  }
+
+  .shell select {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .shell select::picker-icon {
+    display: none;
+  }
+
+  .shell select:open {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #5d50ed1c;
+  }
+
+  .shell select::picker(select) {
+    margin-block: 6px;
+    padding: 6px;
+    background: white;
+    color: var(--ink);
+    font: 580 .84rem/1.45 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    min-width: max(168px, anchor-size(width));
+    max-width: calc(100vw - 24px);
+    max-height: min(360px, 48dvh);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 4px 10px #28244809, 0 14px 36px #28244821;
+    scrollbar-width: thin;
+    scrollbar-color: #d6d3ea transparent;
+    overscroll-behavior: contain;
+  }
+
+  .shell option:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    background: white;
+    color: var(--ink);
+  }
+
+  .shell option:hover {
+    background: #f5f6fb;
+  }
+
+  .shell option:focus-visible {
+    outline: 2px solid #877ff0;
+    outline-offset: -2px;
+  }
+
+  .shell option:checked {
+    background: var(--pale);
+    color: var(--hover);
+    font-weight: 710;
+  }
+
+  .shell option::checkmark {
+    order: 2;
+    margin-left: auto;
+    color: var(--primary);
+    font-weight: 800;
+  }
+
+  .switcher select::picker(select) {
+    min-width: max(260px, anchor-size(width));
+  }
+
+  .switcher option::before, .currency-picker option::before {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-width: 29px;
+    height: 29px;
+    background: #f1f2f8;
+    color: #565c79;
+    font-size: .78rem;
+    font-weight: 750;
+    border-radius: 8px;
+  }
+
+  .switcher option::before {
+    content: attr(data-initial);
+  }
+
+  .switcher option::after {
+    content: attr(data-role);
+    margin-left: auto;
+    font-size: .72rem;
+    font-weight: 550;
+    color: var(--muted);
+    text-transform: capitalize;
+  }
+
+  .switcher option::checkmark {
+    margin-left: 0;
+  }
+
+  .currency-picker select::picker(select) {
+    width: min(304px, 100vw - 36px);
+    margin-inline: 10px;
+  }
+
+  .currency-picker option::before {
+    content: attr(data-symbol);
+    min-width: 34px;
+  }
+
+  .currency-picker option[value="auto"] {
+    margin-bottom: 5px;
+    font-weight: 710;
+  }
+
+  .switcher option:checked::before, .currency-picker option:checked::before {
+    background: var(--primary);
+    color: white;
+  }
+
+  .role-select option::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #5088e9;
+    box-shadow: 0 0 0 4px #5088e91a;
+    margin-inline: 3px;
+  }
+
+  .role-select option[value="finance"]::before {
+    background: #ed8447;
+    box-shadow: 0 0 0 4px #ed84471a;
+  }
+
+  .role-select option[value="admin"]::before {
+    background: var(--primary);
+    box-shadow: 0 0 0 4px #5748e71a;
+  }
+
+  @media (pointer: coarse) {
+    .shell option:not([hidden]) {
+      min-height: 46px;
+    }
+  }
+}

@@ -12,6 +12,7 @@ import ProfileMenu from './ProfileMenu'
 import Icon from './Icon'
 import './Layout.css'
 import './Reports.css'
+import './Dropdowns.css'
 
 const pages = [
   { path: 'dashboard', icon: 'grid', label: 'Dashboard' },
@@ -82,9 +83,12 @@ function WorkspaceLayout({ preview, setPreview }) {
             <div className="switcher">
               <Building2 size={18} />
               <select aria-label="Switch workspace" value={workspace?.id || ''} onChange={switchWorkspace}>
-                <option value="" disabled>Choose a workspace</option>
+                <option value="" disabled hidden>Choose a workspace</option>
                 {workspaces.map(item => (
-                  <option value={item.id} key={item.id}>{item.name}</option>
+                  <option value={item.id} key={item.id} data-role={item.role}
+                    data-initial={Array.from(item.name)[0].toUpperCase()}>
+                    {item.name}
+                  </option>
                 ))}
               </select>
               <ChevronsUpDown size={16} />

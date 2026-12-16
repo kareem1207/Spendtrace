@@ -31,11 +31,19 @@ npm --prefix client run dev
 ## Walkthrough
 
 1. Create a workspace. The creator is the first admin. Add teammates by their registered email in **Settings**.
-2. For a temporary demo, select **Preview sample data** in the development dashboard. Preview edits stay in the browser until you leave the workspace, refresh or exit the preview.
+2. For a temporary demo, select **Preview sample data** in the header of any workspace page during development. See [Preview mode](#preview-mode) for details.
 3. For a persistent trial, create a separate workspace and exit preview. Download [the example CSV](client/public/focus-example.csv) from **Billing imports** and upload it. Removing the file reverses its charges.
 4. The dashboard should show $726.00 over seven billed days. Select December 4, 2026 to see $205.37. Expand the Compute spike to compare $182.87 against the preceding average of $66.67.
 5. In **Budgets**, create a December 2026 workspace budget of $850 with an 80% warning. The example crosses the warning. Changing the limit to $400 triggers the limit alert. Filter the dashboard by Storage to see $154.15 without affecting the budget total.
 6. In **Deployments**, enter an owner/repository pair or GitHub HTTPS URL. Use **Sync deployments** after a release. A match appears only if the synced success time falls on the spike day or the previous UTC day. The example dates do not guarantee a match with your repository.
+
+## Preview mode
+
+Preview uses the same workspace screens and role permissions as live mode. It starts with 14 days of charges, two budgets, sample members and simulated deployments. Select a day in the chart to see the breakdown for that day, then choose **Full period** to restore the complete breakdown.
+
+Try uploading a CSV, changing a budget or editing sample members. Preview changes stay in this browser tab and are discarded when you exit preview, refresh or leave the workspace. GitHub linking and sync are simulated without a token or any external requests. Existing members and permissions are still checked through the app's workspace API.
+
+The browser preview and server use the same CSV parser, validation rules, budget math and spike detection in `server/shared`. Both packages must be installed for local development. New workspace pages should use `useWorkspaceApi` for billing and deployment operations so they work with either data source. The production build excludes the preview controls and fixtures.
 
 ## Permissions
 

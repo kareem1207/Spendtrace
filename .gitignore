@@ -1,2 +1,24 @@
+# Local configuration
 .env
+.env.*
+!.env.example
+
+# Dependencies and build output
 node_modules/
+dist/
+dist-ssr/
+coverage/
+
+# Local development tools
+.code0/
+.codex/
+
+# Test reports and temporary files
+test-results/
+playwright-report/
+blob-report/
+.cache/
+.nyc_output/
+.tmp/
+tmp/
+test-tmp/

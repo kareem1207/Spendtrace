@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useMatch } from 'react-router-dom'
+import { Link, useLocation, useMatch } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { getWorkspace, listWorkspaces } from '../api/workspaces'
 import { WorkspaceContext } from './workspaces'
@@ -7,6 +7,7 @@ import { WorkspaceContext } from './workspaces'
 export default function WorkspaceProvider({ children }) {
   const match = useMatch('/workspaces/:workspaceId/*')
   const id = match?.params.workspaceId
+  const previousId = useLocation().state?.workspaceId
   const [workspaces, setWorkspaces] = useState([])
   const [workspace, setWorkspace] = useState(null)
   const [error, setError] = useState('')
@@ -18,7 +19,9 @@ export default function WorkspaceProvider({ children }) {
     async function load() {
       try {
         const mine = await listWorkspaces()
-        const selected = id ? await getWorkspace(id) : null
+        // The directory only needs a summary. Recheck membership before restoring a selection.
+        const previous = mine.find(item => item.id === previousId)
+        const selected = id ? await getWorkspace(id) : previous ?? mine[0] ?? null
         if (active) {
           setWorkspaces(mine)
           setWorkspace(selected)
@@ -38,7 +41,7 @@ export default function WorkspaceProvider({ children }) {
     return () => {
       active = false
     }
-  }, [id])
+  }, [id, previousId])
 
   if (loading) {
     return <p className="status">Loading workspaces…</p>

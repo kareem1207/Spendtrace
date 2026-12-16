@@ -87,6 +87,7 @@ export default function createPreview(workspace, user) {
 
   // Each preview owns its data. Never fall back to a live API for a missing operation.
   return {
+    workspaceId: workspace.id,
     members: sampleMembers,
     api: {
       getReport, listImports, uploadCsv, deleteImport, saveBudget, deleteBudget,

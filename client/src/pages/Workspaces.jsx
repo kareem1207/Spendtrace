@@ -3,10 +3,38 @@ import { Link, useNavigate } from 'react-router-dom'
 import { createWorkspace } from '../api/workspaces'
 import { errorMessage } from '../api/client'
 import { useWorkspaces } from '../context/workspaces'
+import { workspacePages } from '../workspacePages'
 import Icon from '../components/Icon'
+import './Workspaces.css'
+
+function WorkspaceCard({ item, current }) {
+  const path = '/workspaces/' + item.id
+  return (
+    <article className={current ? 'panel workspace-card current' : 'panel workspace-card'}>
+      <div className="workspace-info">
+        <span className="workspace-icon"><Icon name="workspaces" /></span>
+        <div>
+          <h2><Link to={path + '/dashboard'}>{item.name}</Link></h2>
+          <span className="workspace-role">{item.role}</span>
+          {current && <span className="current-label">Current workspace</span>}
+        </div>
+        <Link className="open-dashboard" to={path + '/dashboard'}>
+          Open dashboard <Icon name="arrow" />
+        </Link>
+      </div>
+      <div className="workspace-shortcuts">
+        {workspacePages.filter(page => page.path !== 'dashboard').map(page => (
+          <Link key={page.path} to={path + '/' + page.path}>
+            <Icon name={page.icon} /> {page.label}
+          </Link>
+        ))}
+      </div>
+    </article>
+  )
+}
 
 export default function Workspaces() {
-  const { workspaces } = useWorkspaces()
+  const { workspace, workspaces } = useWorkspaces()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
@@ -34,7 +62,15 @@ export default function Workspaces() {
   return (
     <>
       <h1>Workspaces</h1>
-      <p>Choose a workspace or create one for your team.</p>
+      {workspace ? (
+        <p>Open a dashboard or go straight to a workspace tool.</p>
+      ) : (
+        <p>Create your first workspace to explore cloud spending, billing imports and budgets.</p>
+      )}
+      {workspaces.map(item => (
+        <WorkspaceCard key={item.id} item={item} current={item.id === workspace.id} />
+      ))}
+      {workspace && <h2>Create a workspace</h2>}
       <section className="panel">
         <form className="inline-form" onSubmit={create}>
           <label>
@@ -47,15 +83,6 @@ export default function Workspaces() {
         </form>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
-      <h2>Your workspaces</h2>
-      {workspaces.length === 0 && <p>No workspaces yet. Create your first one above.</p>}
-      {workspaces.map(item => (
-        <div className="panel workspace-row" key={item.id}>
-          <Link to={`/workspaces/${item.id}/dashboard`}>{item.name}</Link>
-          <span className="role">{item.role}</span>
-          <Link to={`/workspaces/${item.id}/settings`}>Settings <Icon name="arrow" /></Link>
-        </div>
-      ))}
     </>
   )
 }

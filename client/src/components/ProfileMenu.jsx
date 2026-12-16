@@ -87,7 +87,9 @@ export default function ProfileMenu({ preview, setPreview, startingPreview }) {
           <button onClick={startEdit} disabled={startingPreview}>
             <UserRoundPen /> Edit profile <ChevronRight />
           </button>
-          <Link to="/workspaces"><Layers /> All workspaces <ChevronRight /></Link>
+          <Link to="/workspaces" state={{ workspaceId: workspace?.id }}>
+            <Layers /> All workspaces <ChevronRight />
+          </Link>
           {workspace && (
             <Link to={`/workspaces/${workspace.id}/settings`}>
               <Settings2 /> Workspace settings <ChevronRight />

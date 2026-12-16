@@ -93,7 +93,7 @@
   margin-block: 15px;
 }
 
-header, .inline-form, .workspace-row, .workspace-row a, .members li,
+header, .inline-form, .members li,
 .switcher, .preview-tools, .preview-tools span {
   display: flex;
   align-items: center;
@@ -235,16 +235,8 @@ header {
   min-height: 46px;
 }
 
-.workspace-row {
-  margin: 14px 0;
-  padding: 22px;
-  flex-wrap: wrap;
-}
-
-.workspace-row a:last-child {
+.currency-picker:first-child {
   margin-left: auto;
-  gap: 6px;
-  font-size: .85rem;
 }
 
 .role, .warning {
@@ -368,6 +360,10 @@ header {
   .switcher {
     flex: 1;
     max-width: none;
+  }
+
+  .switcher select {
+    width: 100%;
   }
 
   .preview-tools {

@@ -1,92 +1,145 @@
 # Spendtrace
 
-Spendtrace helps a team inspect cloud charges, track monthly budgets and compare service cost spikes with GitHub deployments. It uses React, Vite, Express and MongoDB.
+Spendtrace helps teams answer three questions about a cloud bill. What changed, how close are we to our monthly limit, and which deployments happened around the change?
 
-## Run locally
+Import a FOCUS billing CSV or try the development preview. Select a day on the spending chart to see where the money went, then expand a service spike to compare it with successful GitHub deployments.
 
-Use Node.js 24 and a MongoDB database. Install both packages from the repository root.
+## Features
+
+| Area | What you can do |
+| --- | --- |
+| Accounts | Register, sign in, restore a session, edit your display name and sign out from the profile menu. |
+| Workspaces | Create a team, switch between teams and open a workspace tool directly from the directory. Admins can add registered users by email, change roles and remove members. |
+| CSV import | Upload UTF-8 FOCUS billing data, including credits. Review file history and totals, download an [example CSV](client/public/focus-example.csv) or remove an import and its charges. Invalid files and exact duplicates are rejected. |
+| Dashboard | See total spend, daily average, peak day and spike count. Select a bar to inspect a single day's costs or choose **Full period** to restore the full breakdown. |
+| Filters and breakdowns | Filter by date, service, provider, region and billing account. Group the breakdown by any of the four billing dimensions. |
+| Budgets | Set monthly limits for a workspace or a specific service. Edit the warning percentage, check how much remains or delete a budget. |
+| Alerts | See warnings and reached limits on the dashboard and budget page. Alerts use the full UTC calendar month even when the dashboard is filtered. |
+| Spike detection | Compare each service's daily cost with its recent average. Expand a spike to see the increase, baseline and number of days used. |
+| GitHub deploy tracing | Link a repository, sync deployment history and check which deployments succeeded on the spike day or the previous UTC day. |
+| Currencies | Choose from 31 display currencies or use automatic selection by device time zone and browser region. Changes apply to your account across workspaces. |
+| Sample preview | Explore 14 days of charges, two budgets, sample members and simulated deployments. Try edits, uploads and filters without changing the live workspace. Available in development. |
+
+## Screenshots
+
+_Placeholder for six screenshots captured with sample data._
+
+## Role permissions
+
+Roles apply separately in each workspace. The creator becomes its first admin.
+
+| Action | Admin | Finance | Engineer |
+| --- | :---: | :---: | :---: |
+| View dashboard, breakdowns, spikes and alerts | Yes | Yes | Yes |
+| View imports, budgets, deployments and members | Yes | Yes | Yes |
+| Change personal display name and currency | Yes | Yes | Yes |
+| Import or remove billing files | Yes | Yes | No |
+| Create, edit or delete budgets | Yes | Yes | No |
+| Add members, assign roles or remove members | Yes | No | No |
+| Link, sync or unlink a GitHub repository | Yes | No | No |
+
+The API checks membership on every workspace request. It returns 404 for a missing workspace or an outsider and 403 for a member without permission. A workspace must keep at least one admin.
+
+## Tech stack
+
+| Layer | Tools |
+| --- | --- |
+| Client | React, Vite, React Router, Axios, Lucide icons and plain CSS |
+| API | Node.js, Express, Zod, Multer, bcryptjs and JSON Web Tokens |
+| Storage and billing | MongoDB, Mongoose, csv-parse and decimal.js |
+| Integrations | GitHub Deployments API and [Frankfurter](https://frankfurter.dev/) exchange rates |
+| Verification | Node.js test runner, Supertest, mongodb-memory-server-core, Playwright and Oxlint |
+
+## Architecture overview
+
+```text
+React client (client/src)
+  ├─ Auth, workspace and currency contexts
+  ├─ Axios requests → Express API (server/src) → MongoDB
+  │                     └─ GitHub deployments and exchange rates
+  └─ Development preview → temporary data in the browser
+
+Shared billing logic (server/shared) → used by both API and preview
+```
+
+- **Identity and access.** The server hashes passwords with bcryptjs and issues seven-day tokens. The client stores the token in local storage, restores the user through `GET /api/auth/me` and sends the token as a Bearer credential. A 401 clears the session.
+- **Request handling.** Express routes apply validation and access checks. Controllers call services that handle workspace membership, imports, reporting and external requests. Mongoose models store users and workspace data.
+- **Reports.** The API parses and validates each file before saving its charges. The report builder calculates daily totals, dimension breakdowns, monthly budget status and service spikes. The preview reuses the same parser, schemas and calculations with temporary data.
+- **Preview isolation.** Sign-in and workspace membership still use the API. Sample billing changes, member edits, profile preferences and simulated GitHub activity stay in the tab. Exiting preview, refreshing, switching teams or returning to the directory discards those changes.
+
+## Setup
+
+Use Node.js 24, npm and a MongoDB database. Run these commands from the repository root.
 
 ```powershell
 npm --prefix server ci
 npm --prefix client ci
 ```
 
-Create a root `.env` if one does not exist. The variable names are in [.env.example](.env.example). Keep secrets out of Git.
+Install both packages because the client imports shared billing code from the server directory.
 
-| Variable | Purpose |
+Create a root `.env` using the names in [.env.example](.env.example). Keep it out of version control. Only the public API URL needs the `VITE_` prefix.
+
+| Variable | What to supply |
 | --- | --- |
-| MONGODB_CONNECTION_STRING | MongoDB connection string for the app |
-| JWT_SECRET | Random signing key of at least 32 bytes |
-| CLIENT_URL | Browser origin, usually `http://localhost:5173` |
-| PORT | API port, defaults to 5000 |
-| VITE_API_URL | Public API base including `/api`, usually `http://localhost:5000/api` |
+| `MONGODB_CONNECTION_STRING` | Connection string for your MongoDB database |
+| `JWT_SECRET` | Random signing key of at least 32 bytes |
+| `CLIENT_URL` | Client origin, usually `http://localhost:5173` |
+| `PORT` | Optional API port, defaults to `5000` |
+| `VITE_API_URL` | Public API base including `/api`, usually `http://localhost:5000/api` |
 
-Run each command in its own terminal. Open the Vite URL and register. The API health check is `GET /api/health`.
+## How to run
+
+Start the API in one terminal. It connects to MongoDB before listening.
 
 ```powershell
 npm --prefix server run dev
+```
+
+Start the client in a second terminal.
+
+```powershell
 npm --prefix client run dev
 ```
 
-## Walkthrough
+Open [Spendtrace](http://localhost:5173) and register. The [API health endpoint](http://localhost:5000/api/health) should return `{"status":"ok"}` on the default port. If you change either port, update the corresponding origin or API URL.
 
-1. Create a workspace. The creator is the first admin. Add teammates by their registered email in **Settings**.
-2. For a temporary demo, select **Preview sample data** in the header of any workspace page during development. See [Preview mode](#preview-mode) for details.
-3. For a persistent trial, create a separate workspace and exit preview. Download [the example CSV](client/public/focus-example.csv) from **Billing imports** and upload it. Removing the file reverses its charges.
-4. Choose **USD** in the header to follow the dollar amounts in this walkthrough. The dashboard should show $726.00 over seven billed days. Select December 4, 2026 to see $205.37. Expand the Compute spike to compare $182.87 against the preceding average of $66.67.
-5. In **Budgets**, create a December 2026 workspace budget of $850 with an 80% warning. The example crosses the warning. Changing the limit to $400 triggers the limit alert. Filter the dashboard by Storage to see $154.15 without affecting the budget total.
-6. In **Deployments**, enter an owner/repository pair or GitHub HTTPS URL. Use **Sync deployments** after a release. A match appears only if the synced success time falls on the spike day or the previous UTC day. The example dates do not guarantee a match with your repository.
+### Try the demo
 
-## Workspaces and profile
+1. Create a workspace and choose **Preview sample data** in the header. Open **Dashboard** if you started from Settings.
+2. Select a day in **Daily spend**, change the breakdown to **Provider**, then choose **Full period**.
+3. Expand the Compute spike to see the matching simulated deployment. Open **Budgets** to inspect the workspace and service alerts.
+4. Choose **Exit preview** to return to live data. The Workspaces directory highlights the team used for navigation and preview.
 
-The Workspaces directory keeps the current team's navigation available. If you arrive without a selection, it uses the first workspace you belong to. The highlighted card shows which team the sidebar and preview will open. Each card also links directly to that team's dashboard, imports, budgets, deployments and settings.
+### Try a real import with the example file
 
-Select your initials in the header to see your role, edit your display name, navigate to workspace settings or log out. Your name is shared across workspaces. Profile edits made during preview are temporary.
+1. Use an empty workspace outside preview and select **USD**. Download the [example CSV](client/public/focus-example.csv) and upload it under **Billing imports**.
+2. The dashboard should show $726.00 over seven billed days. December 4, 2026 accounts for $205.37. Filtering by Storage gives $154.15.
+3. Create a December 2026 workspace budget of $850 with an 80% warning. The warning should appear. Lower the limit to $400 to see the reached-limit alert.
+4. Remove the file from import history to reverse its charges. Delete the example budget separately.
 
-## Preview mode
+### CSV format
 
-From the Workspaces directory, **Preview sample data** opens the current team's sample dashboard. Returning to the directory exits preview. Preview uses the same workspace screens and role permissions as live mode. It starts with 14 days of charges, two budgets, sample members and simulated deployments. Select a day in the chart to see the breakdown for that day, then choose **Full period** to restore the complete breakdown.
+Use a comma-separated UTF-8 file under 5 MB with up to 25,000 data rows. Quoted fields and a UTF-8 byte order mark are supported.
 
-Try uploading a CSV, changing a budget or editing sample members. Preview changes stay in this browser tab and are discarded when you exit preview, refresh or leave the workspace. GitHub linking and sync are simulated without a token or any external requests. Existing members and permissions are still checked through the app's workspace API.
+| Columns | Rules |
+| --- | --- |
+| `ChargePeriodStart` | Required ISO date or timestamp with a time zone. The entire charge is assigned to its UTC start day. |
+| `ServiceName` | Required service label |
+| `BilledCost` | Required numeric cost without a currency symbol. Negative credits reduce spending. |
+| `BillingCurrency` | Required, currently USD |
+| `ChargePeriodEnd` | Optional. If present, it must be later than the start. |
+| `ServiceProviderName` or `ProviderName` | Optional provider dimension |
+| `RegionName` or `RegionId` | Optional region dimension |
+| `BillingAccountId` or `BillingAccountName` | Optional account dimension |
 
-The browser preview and server use the same CSV parser, validation rules, budget math and spike detection in `server/shared`. Both packages must be installed for local development. New workspace pages should use `useWorkspaceApi` for billing and deployment operations so they work with either data source. The production build excludes the preview controls and fixtures.
+### Trace a deployment
 
-## Display currency
+An admin can enter an owner/repository pair or GitHub HTTPS URL in **Deployments**. For a private repository, supply a token with permission to read deployments for that repository. Spendtrace uses it for the request and discards it. All workspace members can see the synced history. Use **Sync deployments** after a release. Unlinking clears the saved history.
 
-Open any workspace and select the currency code in the header. **Automatic** checks the device time zone first, then the browser region, with USD as the fallback. You can also pick a currency such as INR, CNY or GBP. Your choice applies across your workspaces. Changes made in preview last only for that preview.
+## How to run tests
 
-Spendtrace uses the latest daily [Frankfurter reference rates](https://frankfurter.dev/) to estimate all amounts, including older charges. The server requests public currency codes only and caches rates for an hour. The page shows the rate and date. If a quote is missing or more than a week old, the app shows USD with a warning and retries automatically.
-
-CSV imports and shared budgets use USD. Enter a budget in your display currency to see the equivalent USD limit before saving. Spendtrace rounds it to the nearest US cent. Exchange rate changes can affect the displayed value while the saved limit, budget alerts and spike calculations stay fixed in USD.
-
-## Permissions
-
-| Action | Admin | Finance | Engineer |
-| --- | --- | --- | --- |
-| View reports, budgets, imports, deployments and members | Yes | Yes | Yes |
-| Upload or remove a CSV | Yes | Yes | No |
-| Create, edit and delete budgets | Yes | Yes | No |
-| Manage members and GitHub connections | Yes | No | No |
-
-The API checks current membership for every workspace request. An outsider receives 404. A member without permission receives 403. The last admin cannot be removed or demoted.
-
-## Billing rules
-
-- The importer reads a subset of [FOCUS cost and usage columns](https://focus.finops.org/docs/specification/v1-3/features/participating-entity-identification/). Supply a UTF-8 comma-separated CSV under 5 MB and at most 25,000 rows. Quoted values and a UTF-8 BOM are supported.
-- Required headers are `ChargePeriodStart`, `ServiceName`, `BilledCost` and `BillingCurrency`. Use ISO dates or timestamps with a time zone. If supplied, `ChargePeriodEnd` must be later than the start. The entire charge goes to its UTC start day.
-- Optional dimensions include `ServiceProviderName` or `ProviderName`, `RegionName` or `RegionId`, and `BillingAccountId` or `BillingAccountName`. Other columns are ignored. Missing optional dimensions appear as Unspecified.
-- Use decimal costs without currency symbols. Negative credits reduce spending. All rows must match the workspace billing currency, currently USD.
-- Each valid file is stored atomically as normalized charges in MongoDB. A byte-identical file is rejected within the same workspace. Different files are additive, so avoid overlapping exports or remove the old file before importing a revised one.
-- Filters apply to daily totals, dimension breakdowns and spikes. The average uses only reported days. Budgets use the entire UTC calendar month and either the whole workspace or an exact service name. In-app alerts recalculate when the dashboard or budget page loads. No email is sent.
-- A spike requires a rise of at least 50% and at least $5 over the service’s mean on reported days in the preceding seven UTC days. At least three prior reported days are required. A zero baseline uses the $5 minimum. Negative baselines are skipped. Missing dates are excluded.
-
-## GitHub
-
-Spendtrace reads [GitHub deployments](https://docs.github.com/en/rest/deployments/deployments) and their [statuses](https://docs.github.com/en/rest/deployments/statuses). A repository needs deployment records for history to appear. Commits alone do not create entries. Public repositories can be read without a token. For private repositories, supply a fine-grained token limited to the repository with read access to deployments. It is used only for that request. Use HTTPS outside local development. All workspace members can view synced data.
-
-Each manual sync reads the latest 20 deployments and up to 100 statuses per deployment. It retains up to 200 deployments across syncs. A failed sync leaves the previous snapshot intact. A successful status is required for a match, even when the latest state is inactive. Daily timing suggests a lead to investigate and cannot establish causation. Unlinking clears the local history and leaves GitHub unchanged.
-
-## Verification
+Run from the repository root. The browser suite uses Microsoft Edge on Windows and Playwright Chromium on other platforms. If Chromium is missing, install it with `npm --prefix client exec -- playwright install chromium`.
 
 ```powershell
 npm --prefix server test
@@ -95,4 +148,16 @@ npm --prefix client run lint
 npm --prefix client run build
 ```
 
-The API and browser suites start disposable MongoDB instances. The first run may download the MongoDB binary. Browser tests start Vite and Express on loopback ports 5188 and 5088 and simulate GitHub and exchange rate responses. They use Edge on Windows and Playwright Chromium elsewhere. On other platforms install the browser with `npm --prefix client exec -- playwright install chromium`. Production and development data are separate from these tests.
+The API and browser suites start disposable local MongoDB instances. The first run may download a MongoDB binary. Playwright starts the client on loopback port 5188 and the API on 5088 with simulated GitHub and currency responses. Keep both ports free. The production client build goes to `client/dist`.
+
+## Current limitations
+
+- **Imports.** The importer supports the FOCUS subset listed above. Distinct files add their charges together. Overlapping exports can double-count costs even though byte-identical duplicates are rejected.
+- **Currency.** Imports and saved budget limits use USD. A budget entered in another currency is converted to USD and rounded to cents. Displayed values use the latest available daily rate, including for older charges. If the rate is unavailable or too old, the app shows USD with a warning.
+- **Alerts and spikes.** Alerts appear in the app when reports load. There are no email notifications. A spike needs at least three billed days in the previous seven UTC days and an increase of both 50% and $5 or more over the average. Missing days are excluded and negative baselines are skipped.
+- **Deployment history.** Sync is manual. It checks the latest 20 deployments and up to 100 statuses per deployment, keeping up to 200 deployments. GitHub deployment records are required. Timing alone cannot establish the cause of a spike.
+- **Preview.** The production build excludes the sample data controls and fixtures.
+
+## AI development experience (Code0)
+
+_Placeholder for the author's Code0 development log._

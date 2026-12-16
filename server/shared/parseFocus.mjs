@@ -36,7 +36,7 @@ function readCharge(record, line, currency) {
     }
   }
   if (record.BillingCurrency.toUpperCase() !== currency) {
-    throw new AppError(400, 'Row ' + line + ' must use ' + currency + '. Currency conversion is unavailable.');
+    throw new AppError(400, 'Row ' + line + ' must use ' + currency + '. Imports use the workspace billing currency.');
   }
   const service = record.ServiceName;
   const provider = record.ServiceProviderName || record.ProviderName || 'Unspecified';

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { preferences } = require('../../shared/currencies.mjs');
 
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
@@ -10,6 +11,7 @@ const userSchema = new mongoose.Schema({
     trim: true,
   },
   passwordHash: { type: String, required: true, select: false },
+  displayCurrency: { type: String, enum: preferences, default: 'auto' },
 }, { timestamps: true });
 
 // Newly created users still have the hash in memory. Only expose public fields.

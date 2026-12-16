@@ -11,7 +11,12 @@ async function login(req, res) {
 }
 
 function me(req, res) {
-  res.json({ user: req.user });
+  res.json({ user: auth.profile(req.user) });
 }
 
-module.exports = { register, login, me };
+async function saveCurrency(req, res) {
+  await auth.saveCurrency(req.user, req.body.displayCurrency);
+  res.sendStatus(204);
+}
+
+module.exports = { register, login, me, saveCurrency };

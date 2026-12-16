@@ -4,9 +4,18 @@ const { JWT_SECRET } = require('../config/env');
 const User = require('../models/User');
 const AppError = require('../utils/AppError');
 
+// Workspace members only see the public user fields, never personal preferences.
+function profile(user) {
+  return { ...user.toJSON(), displayCurrency: user.displayCurrency };
+}
+
+async function saveCurrency(user, displayCurrency) {
+  await User.updateOne({ _id: user.id }, { displayCurrency });
+}
+
 function createSession(user) {
   const token = jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: '7d' });
-  return { token, user: user.toJSON() };
+  return { token, user: profile(user) };
 }
 
 async function register({ name, email, password }) {
@@ -33,4 +42,4 @@ async function login({ email, password }) {
   return createSession(user);
 }
 
-module.exports = { register, login };
+module.exports = { register, login, profile, saveCurrency };

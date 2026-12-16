@@ -36,7 +36,8 @@ test('registration, login, session restoration and API errors', async () => {
   const login = await request(app).post('/api/auth/login').send(credentials).expect(200);
   const me = await api(app, login.body)('get', '/api/auth/me').expect(200);
   assert.deepEqual(me.body.user, owner.user);
-  assert.deepEqual(Object.keys(owner.user).sort(), ['email', 'id', 'name']);
+  assert.deepEqual(Object.keys(owner.user).sort(), ['displayCurrency', 'email', 'id', 'name']);
+  assert.equal(owner.user.displayCurrency, 'auto');
   const wrong = await request(app).post('/api/auth/login').send({
     ...credentials, password: 'unknown-password',
   }).expect(401);
@@ -46,6 +47,37 @@ test('registration, login, session restoration and API errors', async () => {
   assert.deepEqual(wrong.body, missing.body);
   assert.ok(Array.isArray(missing.body.error.details));
   await first('delete', '/billing/imports/invalid').expect(400);
+});
+
+test('currency preferences are private to the signed-in account', async () => {
+  const { app } = database;
+  const path = '/api/auth/currency';
+  const alice = api(app, owner);
+  await request(app).patch(path).send({ displayCurrency: 'GBP' }).expect(401);
+  await alice('patch', path).send({ displayCurrency: 'XYZ' }).expect(400);
+  await alice('patch', path).send({ displayCurrency: 'INR', id: teammate.user.id }).expect(204);
+  const me = await alice('get', '/api/auth/me').expect(200);
+  const bob = await api(app, teammate)('get', '/api/auth/me').expect(200);
+  assert.equal(me.body.user.displayCurrency, 'INR');
+  assert.equal(bob.body.user.displayCurrency, 'auto');
+  await alice('patch', path).send({ displayCurrency: 'auto' }).expect(204);
+});
+
+test('rates require login and cache only usable USD quotes', async t => {
+  const { app } = database;
+  const date = new Date().toISOString().slice(0, 10);
+  const quote = { base: 'USD', quote: 'INR', rate: 90, date };
+  const provider = t.mock.method(global, 'fetch', async () => Response.json([
+    quote,
+    { ...quote, quote: 'GBP', rate: -1 },
+    { ...quote, quote: 'EUR', base: 'CNY' },
+    { ...quote, quote: 'CAD', date: '2000-01-01' },
+  ]));
+  await request(app).get('/api/rates').expect(401);
+  const expected = { rates: { INR: { rate: 90, date } } };
+  await api(app, owner)('get', '/api/rates').expect(200, expected);
+  await api(app, teammate)('get', '/api/rates').expect(200, expected);
+  assert.equal(provider.mock.callCount(), 1);
 });
 
 test('membership is checked on every request and the last admin survives concurrent removals', async () => {

@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { preferences } = require('../../shared/currencies.mjs');
 
 const email = z.string().trim().toLowerCase().pipe(z.email());
 
@@ -12,4 +13,6 @@ const register = login.extend({
   name: z.string().trim().min(1, 'Enter your name.'),
 });
 
-module.exports = { email, login, register };
+const currency = z.object({ displayCurrency: z.enum(preferences) });
+
+module.exports = { email, login, register, currency };

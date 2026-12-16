@@ -9,5 +9,6 @@ const router = Router();
 router.post('/register', validate(schemas.register), auth.register);
 router.post('/login', validate(schemas.login), auth.login);
 router.get('/me', requireAuth, auth.me);
+router.patch('/currency', requireAuth, validate(schemas.currency), auth.saveCurrency);
 
 module.exports = router;

@@ -5,8 +5,8 @@ export default function Deployment({ repo, item }) {
     <div className="deployment split">
       <div>
         <strong>{item.environment}</strong>
-        <p>{item.ref} · <a href={`https://github.com/${repo}/commit/${item.sha}`}
-          target="_blank" rel="noreferrer">{item.sha.slice(0, 8)}</a>
+        <p>{item.ref} · {item.simulated ? <code>{item.sha}</code> : <a href={`https://github.com/${repo}/commit/${item.sha}`}
+          target="_blank" rel="noreferrer">{item.sha.slice(0, 8)}</a>}
           {item.actor && ' · ' + item.actor}
         </p>
       </div>

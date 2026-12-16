@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { deleteImport, listImports, uploadCsv } from '../api/billing'
+import useWorkspaceApi from '../hooks/useWorkspaceApi'
 import useWorkspaceData from '../hooks/useWorkspaceData'
 import LoadState from '../components/LoadState'
 import Icon from '../components/Icon'
 import { money, utcTime } from '../format'
 
 export default function Imports() {
+  const { deleteImport, listImports, uploadCsv } = useWorkspaceApi()
   const { workspace, data, busy, error, update, retry } = useWorkspaceData(listImports)
   const [notice, setNotice] = useState('')
   const canEdit = workspace.role !== 'engineer'

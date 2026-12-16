@@ -1,40 +1,58 @@
 import { useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
-import { getReport } from '../api/billing'
+import { Link } from 'react-router-dom'
+import { BellRing, ChevronRight, SlidersHorizontal } from 'lucide-react'
+import useWorkspaceApi from '../hooks/useWorkspaceApi'
 import useWorkspaceData from '../hooks/useWorkspaceData'
-import { money, monthLabel } from '../format'
+import { monthLabel } from '../format'
 import LoadState from '../components/LoadState'
 import CostFilters from '../components/CostFilters'
 import CostCharts from '../components/CostCharts'
+import Metrics from '../components/Metrics'
 import Spikes from '../components/Spikes'
-import SampleSpending from '../preview/SampleSpending'
 
-function Spending() {
+export default function Dashboard() {
   const [filters, setFilters] = useState({})
+  const { getReport } = useWorkspaceApi()
   const { workspace, data, busy, error, retry } = useWorkspaceData(getReport, filters)
   const path = '/workspaces/' + workspace.id
-  const currency = workspace.currency
 
   if (!data) {
     return <LoadState error={error} retry={retry} />
   }
   const alerts = data.budgets.filter(item => item.status !== 'on track')
   const hasImports = data.options.service.length > 0
-  const days = data.days
-
+  const { days } = data
+  const active = Object.values(filters)
   return (
     <>
-      <h1>Cloud spending</h1>
-      <p>{workspace.name} · {currency} · UTC</p>
+      <div className="report-heading">
+        <div>
+          <h1>Cloud spending</h1>
+          <p>{workspace.name} · {workspace.currency} · UTC</p>
+        </div>
+        {hasImports && (
+          <details className="filter-panel">
+            <summary>
+              <SlidersHorizontal size={17} /> Filter spending {active.length > 0 && '(' + active.length + ')'}
+            </summary>
+            <CostFilters options={data.options} busy={busy} onApply={setFilters} />
+          </details>
+        )}
+      </div>
+      {active.length > 0 && <p className="applied-filters">{active.join(' · ')}</p>}
       {alerts.length > 0 && (
         <section className="alerts" role="status">
-          <Link to={path + '/budgets'}>Monthly budget alerts</Link>
-          {alerts.map(item => (
-            <p key={item.id}>{monthLabel(item.month)} · {item.service || 'Entire workspace'} · {item.percent}% used · {item.status}</p>
-          ))}
+          <BellRing size={18} />
+          <div>
+            <Link to={path + '/budgets'}>Monthly budget alerts</Link>
+            {alerts.map(item => (
+              <span key={item.id}>{monthLabel(item.month)} · {item.service || 'Entire workspace'} · {item.percent}% used · {item.status}</span>
+            ))}
+          </div>
+          <ChevronRight size={18} />
         </section>
       )}
-      {!hasImports ? (
+      {!hasImports && (
         <section className="panel empty-report">
           <img src="/favicon.svg" alt="" width="48" height="48" />
           <h2>Upload a billing CSV to get started</h2>
@@ -42,50 +60,16 @@ function Spending() {
             ? <p>Ask a finance member or admin to import your first file.</p>
             : <Link className="primary-link" to={path + '/imports'}>Go to billing imports</Link>}
         </section>
-      ) : (
+      )}
+      {busy && <p role="status">Updating spending…</p>}
+      {hasImports && !days.length && <p className="panel">No charges match these filters.</p>}
+      {days.length > 0 && (
         <>
-          <details className="panel filter-panel">
-            <summary>
-              Filter spending
-              <span>{Object.keys(filters).length ? Object.values(filters).join(' · ') : 'All dates and services'}</span>
-            </summary>
-            <CostFilters options={data.options} busy={busy} onApply={setFilters} />
-          </details>
-          {busy && <p role="status">Updating spending…</p>}
-          {!days.length && <p>No charges match these filters.</p>}
-          {days.length > 0 && (
-            <>
-              <div className="metrics">
-                <div>
-                  <span>Total billed</span>
-                  <strong>{money(data.total, currency)}</strong>
-                  <span>{days[0].name} – {days.at(-1).name}</span>
-                </div>
-                <div>
-                  <span>Daily average</span>
-                  <strong>{money(data.total / days.length, currency)}</strong>
-                  <span>{days.length} billed {days.length === 1 ? 'day' : 'days'}</span>
-                </div>
-                <div>
-                  <span>Cost spikes</span>
-                  <strong>{data.spikes.length}</strong>
-                  <span>{data.groups.service.length} {data.groups.service.length === 1 ? 'service' : 'services'}</span>
-                </div>
-              </div>
-              <CostCharts data={data} currency={currency} />
-              <Spikes spikes={data.spikes} workspace={workspace} repo={data.repo} />
-            </>
-          )}
+          <Metrics data={data} currency={workspace.currency} />
+          <CostCharts data={data} currency={workspace.currency} filters={filters} />
+          <Spikes spikes={data.spikes} workspace={workspace} repo={data.repo} />
         </>
       )}
     </>
   )
-}
-
-export default function Dashboard() {
-  const { preview } = useOutletContext()
-  if (import.meta.env.DEV && preview) {
-    return <SampleSpending />
-  }
-  return <Spending />
 }

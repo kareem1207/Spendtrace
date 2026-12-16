@@ -4,5 +4,10 @@ import { fileURLToPath } from 'node:url'
 
 export default defineConfig({
   envDir: fileURLToPath(new URL('../', import.meta.url)),
+  server: {
+    fs: {
+      allow: ['.', fileURLToPath(new URL('../server/shared', import.meta.url))],
+    },
+  },
   plugins: [react()],
 })

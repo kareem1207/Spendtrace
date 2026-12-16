@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { deleteBudget, getReport, saveBudget } from '../api/billing'
+import useWorkspaceApi from '../hooks/useWorkspaceApi'
 import useWorkspaceData from '../hooks/useWorkspaceData'
 import LoadState from '../components/LoadState'
 import { money, monthLabel } from '../format'
 
 export default function Budgets() {
+  const { deleteBudget, getReport, saveBudget } = useWorkspaceApi()
   const { workspace, data, busy, error, update, retry } = useWorkspaceData(getReport)
   const [editing, setEditing] = useState(null)
   const [notice, setNotice] = useState('')

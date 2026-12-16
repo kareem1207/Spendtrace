@@ -1,95 +1,110 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
+import { Building2, ChevronsUpDown, Eye, FlaskConical, X } from 'lucide-react'
 import { useAuth } from '../context/auth'
 import { useWorkspaces } from '../context/workspaces'
 import WorkspaceProvider from '../context/WorkspaceContext'
 import Brand from './Brand'
 import Icon from './Icon'
-import { sampleMembers } from '../preview/sampleMembers'
 import './Layout.css'
 import './Reports.css'
+
+const pages = [
+  { path: 'dashboard', icon: 'grid', label: 'Dashboard' },
+  { path: 'imports', icon: 'upload', label: 'Billing imports' },
+  { path: 'budgets', icon: 'budget', label: 'Budgets' },
+  { path: 'deployments', icon: 'branch', label: 'Deployments' },
+  { path: 'settings', icon: 'settings', label: 'Settings' },
+]
 
 function WorkspaceLayout({ preview, setPreview }) {
   const { user, logout } = useAuth()
   const { workspaces, workspace } = useWorkspaces()
   const navigate = useNavigate()
   const location = useLocation()
-  const page = workspace ? location.pathname.split('/').filter(Boolean).at(-1) : 'dashboard'
-  const canPreview = page === 'dashboard' || page === 'settings'
+  const [starting, setStarting] = useState(false)
+  const [error, setError] = useState('')
 
   function switchWorkspace(event) {
+    const page = workspace ? location.pathname.split('/').filter(Boolean).at(-1) : 'dashboard'
     navigate(`/workspaces/${event.target.value}/${page}`)
+  }
+
+  async function togglePreview() {
+    if (preview) {
+      setPreview(null)
+      return
+    }
+    if (import.meta.env.DEV) {
+      setStarting(true)
+      setError('')
+      try {
+        const { default: createPreview } = await import('../preview/createPreview')
+        setPreview(createPreview(workspace, user))
+      } catch {
+        setError('Could not load the sample workspace. Please try again.')
+      } finally {
+        setStarting(false)
+      }
+    }
   }
 
   return (
     <div className="shell">
       <aside className="sidebar">
         <Brand />
-        <nav>
-          <NavLink to="/workspaces" end>
-            <Icon name="workspaces" /> Workspaces
-          </NavLink>
-          {workspace && (
-            <>
-              <NavLink to={`/workspaces/${workspace.id}/dashboard`}>
-                <Icon name="grid" /> Dashboard
-              </NavLink>
-              {!preview && (
-                <>
-                  <NavLink to={`/workspaces/${workspace.id}/imports`}>
-                    <Icon name="upload" /> Billing imports
-                  </NavLink>
-                  <NavLink to={`/workspaces/${workspace.id}/budgets`}>
-                    <Icon name="budget" /> Budgets
-                  </NavLink>
-                  <NavLink to={`/workspaces/${workspace.id}/deployments`}>
-                    <Icon name="branch" /> Deployments
-                  </NavLink>
-                </>
-              )}
-              <NavLink to={`/workspaces/${workspace.id}/settings`}>
-                <Icon name="settings" /> Settings
-              </NavLink>
-            </>
-          )}
+        <nav aria-label="Main navigation">
+          <span className="nav-caption">Overview</span>
+          <NavLink to="/workspaces" end><Icon name="workspaces" /> Workspaces</NavLink>
+          {workspace && <span className="nav-caption">Workspace</span>}
+          {workspace && pages.map(item => (
+            <NavLink key={item.path} to={`/workspaces/${workspace.id}/${item.path}`}>
+              <Icon name={item.icon} /> {item.label}
+            </NavLink>
+          ))}
         </nav>
-        <button onClick={logout}><Icon name="logout" /> Log out</button>
+        {preview && (
+          <div className="sample-card">
+            <strong><FlaskConical size={17} /> Sample workspace</strong>
+            <p>Changes stay in this tab. Refresh or switch workspaces to reset.</p>
+          </div>
+        )}
+        <button className="logout" onClick={logout}><Icon name="logout" /> Log out</button>
       </aside>
       <div className="main-area">
         <header>
           {workspaces.length > 0 && (
-            <select aria-label="Switch workspace" value={workspace?.id || ''} onChange={switchWorkspace}>
-              <option value="" disabled>Choose a workspace</option>
-              {workspaces.map(item => (
-                <option value={item.id} key={item.id}>{item.name}</option>
-              ))}
-            </select>
+            <div className="switcher">
+              <Building2 size={18} />
+              <select aria-label="Switch workspace" value={workspace?.id || ''} onChange={switchWorkspace}>
+                <option value="" disabled>Choose a workspace</option>
+                {workspaces.map(item => (
+                  <option value={item.id} key={item.id}>{item.name}</option>
+                ))}
+              </select>
+              <ChevronsUpDown size={16} />
+            </div>
           )}
-          <div className="account">
-            <span className="avatar">{user.name[0].toUpperCase()}</span>
-            <span>{user.name}</span>
-          </div>
-        </header>
-        <main className="content">
-          {import.meta.env.DEV && workspace && canPreview && (
-            <div className={preview ? 'preview-bar active' : 'preview-bar'}>
-              {preview && (
-                <div role="status">
-                  <strong>Sample data</strong>
-                  <p>Changes stay in this preview. Refresh or switch workspaces to reset.</p>
-                </div>
-              )}
-              <button onClick={() => setPreview(preview ? null : sampleMembers)}>
-                {!preview && <Icon name="eye" />}
+          {import.meta.env.DEV && workspace && (
+            <div className="preview-tools">
+              {preview && <span role="status"><FlaskConical size={16} /> Sample data</span>}
+              <button className="secondary" disabled={starting} onClick={togglePreview}>
+                {preview ? <X size={16} /> : <Eye size={16} />}
                 {preview ? 'Exit preview' : 'Preview sample data'}
               </button>
             </div>
           )}
-          {preview && !canPreview ? (
-            <button onClick={() => setPreview(null)}>Exit preview to view live data</button>
-          ) : (
-            <Outlet key={preview ? 'preview' : 'live'} context={{ preview, setPreview }} />
-          )}
+          <div className="account">
+            <span className="avatar">{user.name[0].toUpperCase()}</span>
+            <div>
+              <strong>{user.name}</strong>
+              {workspace && <small>{workspace.role}</small>}
+            </div>
+          </div>
+        </header>
+        <main className="content">
+          {error && <p role="alert" className="error">{error}</p>}
+          <Outlet key={preview ? 'preview' : 'live'} context={{ preview, setPreview }} />
         </main>
       </div>
     </div>
@@ -99,8 +114,6 @@ function WorkspaceLayout({ preview, setPreview }) {
 function WorkspaceSession() {
   const location = useLocation()
   const [preview, setPreview] = useState(null)
-
-  // Reload access when switching pages or refreshing after a member change.
   return (
     <WorkspaceProvider key={location.key}>
       <WorkspaceLayout preview={preview} setPreview={setPreview} />
@@ -110,6 +123,6 @@ function WorkspaceSession() {
 
 export default function Layout() {
   const match = useMatch('/workspaces/:workspaceId/*')
-  // Keep the preview between Dashboard and Settings, never across workspaces.
+  // Each workspace gets a fresh preview. Navigation within it keeps local edits.
   return <WorkspaceSession key={match?.params.workspaceId} />
 }

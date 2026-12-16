@@ -12,7 +12,7 @@ import Icon from '../components/Icon'
 export default function WorkspaceSettings() {
   const { workspace } = useWorkspaces()
   const { preview, setPreview } = useOutletContext()
-  const members = preview ?? workspace.members
+  const members = preview?.members ?? workspace.members
   const { user } = useAuth()
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
@@ -47,7 +47,7 @@ export default function WorkspaceSettings() {
         return
       }
       const person = { id: email, email, name: email.split('@')[0] }
-      setPreview([...members, { user: person, role }])
+      setPreview({ ...preview, members: [...members, { user: person, role }] })
       setError('')
       event.currentTarget.reset()
       return
@@ -63,7 +63,7 @@ export default function WorkspaceSettings() {
         }
         return member
       })
-      setPreview(updated)
+      setPreview({ ...preview, members: updated })
       setError('')
       return
     }
@@ -72,7 +72,7 @@ export default function WorkspaceSettings() {
 
   function remove(person) {
     if (preview) {
-      setPreview(members.filter(member => member.user.id !== person.id))
+      setPreview({ ...preview, members: members.filter(member => member.user.id !== person.id) })
       setError('')
       return
     }

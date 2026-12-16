@@ -28,6 +28,12 @@ client.interceptors.response.use(
 )
 
 export function errorMessage(error) {
+  if (error.issues?.length) {
+    return error.issues[0].message
+  }
+  if (error.status && !error.response) {
+    return error.message
+  }
   const problem = error.response?.data?.error
   if (problem) {
     return problem.details?.[0]?.message || problem.message

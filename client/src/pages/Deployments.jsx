@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { getDeployments, linkRepo, syncRepo, unlinkRepo } from '../api/github'
+import { useOutletContext } from 'react-router-dom'
+import useWorkspaceApi from '../hooks/useWorkspaceApi'
 import useWorkspaceData from '../hooks/useWorkspaceData'
 import LoadState from '../components/LoadState'
 import Deployment from '../components/Deployment'
 import { utcTime } from '../format'
 
 export default function Deployments() {
+  const { preview } = useOutletContext()
+  const { getDeployments, linkRepo, syncRepo, unlinkRepo } = useWorkspaceApi()
   const { workspace, data, busy, error, update, retry } = useWorkspaceData(getDeployments)
   const [notice, setNotice] = useState('')
 
@@ -17,8 +20,10 @@ export default function Deployments() {
     event.preventDefault()
     const form = event.currentTarget
     const fields = new FormData(form)
-    const token = fields.get('token').trim()
-    form.elements.token.value = ''
+    const token = fields.get('token')?.trim()
+    if (!preview) {
+      form.elements.token.value = ''
+    }
     setNotice('')
     const saved = await update(() => {
       if (data.repo) {
@@ -48,7 +53,7 @@ export default function Deployments() {
       <section className="panel">
         {data.repo ? (
           <>
-            <h2><a href={'https://github.com/' + data.repo} target="_blank" rel="noreferrer">{data.repo}</a></h2>
+            <h2>{preview ? data.repo : <a href={'https://github.com/' + data.repo} target="_blank" rel="noreferrer">{data.repo}</a>}</h2>
             <p>Last sync {utcTime(data.syncedAt)}</p>
           </>
         ) : <h2>No linked repository</h2>}
@@ -61,13 +66,15 @@ export default function Deployments() {
                   <input name="repo" placeholder="owner/repository" required />
                 </label>
               )}
-              <label>
+              {!preview && <label>
                 GitHub token (optional)
                 <input name="token" type="password" autoComplete="off" placeholder="For private repositories" />
-              </label>
+              </label>}
             </div>
-            <p>Use a token with deployment read access if needed. It’s used once and discarded.
-              All workspace members can see synced history.</p>
+            {preview
+              ? <p>Linking and syncing simulate GitHub activity. Each sync adds a sample deployment.</p>
+              : <p>Use a token with deployment read access if needed. It’s used once and discarded.
+                All workspace members can see synced history.</p>}
             <div className="actions">
               <button disabled={busy}>{busy ? 'Updating…' : data.repo ? 'Sync deployments' : 'Link repository'}</button>
               {data.repo && <button type="button" className="remove" disabled={busy} onClick={unlink}>Unlink</button>}
@@ -78,7 +85,7 @@ export default function Deployments() {
         {notice && <p className="notice" role="status">{notice}</p>}
       </section>
       <h2>Deployment history</h2>
-      <p>Each manual sync checks the 20 most recent deployments. Up to 200 are kept.</p>
+      <p>{preview ? 'Simulated deployment history for this preview.' : 'Each manual sync checks the 20 most recent deployments. Up to 200 are kept.'}</p>
       {data.deployments.length > 0 ? (
         <section className="panel">
           {data.deployments.map(item => <Deployment key={item.githubId} repo={data.repo} item={item} />)}

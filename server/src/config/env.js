@@ -1,10 +1,13 @@
 const path = require('node:path');
 const { z } = require('zod');
 
-require('dotenv').config({
-  path: path.resolve(__dirname, '../../../.env'),
-  quiet: true,
-});
+// Tests supply an isolated database and throwaway credentials.
+if (process.env.NODE_ENV !== 'test') {
+  require('dotenv').config({
+    path: path.resolve(__dirname, '../../../.env'),
+    quiet: true,
+  });
+}
 
 function isWebOrigin(value) {
   if (!URL.canParse(value)) {

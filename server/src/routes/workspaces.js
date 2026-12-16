@@ -4,6 +4,7 @@ const schemas = require('../validation/workspaces');
 const requireAuth = require('../middleware/requireAuth');
 const requireRole = require('../middleware/requireRole');
 const validate = require('../middleware/validate');
+const billing = require('./billing');
 
 const router = Router();
 const workspaceId = validate(schemas.workspaceParams, 'params');
@@ -13,6 +14,7 @@ const adminOnly = requireRole('admin');
 router.post('/', requireAuth, validate(schemas.create), workspaces.create);
 router.get('/', requireAuth, workspaces.list);
 router.get('/:workspaceId', requireAuth, workspaceId, requireRole(), workspaces.getOne);
+router.use('/:workspaceId/billing', requireAuth, workspaceId, billing);
 
 router.post(
   '/:workspaceId/members',

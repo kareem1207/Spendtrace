@@ -167,10 +167,21 @@ header select {
   flex: 1 1 170px;
 }
 
-.members select {
-  width: auto;
-  padding: 9px 12px;
+.role-select {
+  min-width: 9rem;
+  font-weight: 500;
+}
+
+.members .role-select {
+  width: 9rem;
+  padding-block: 10px;
   font-size: .95rem;
+}
+
+.role-select:disabled {
+  background-color: #f5f8f7;
+  color: var(--muted);
+  opacity: 1;
 }
 
 .remove {

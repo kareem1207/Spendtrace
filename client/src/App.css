@@ -63,12 +63,40 @@
   min-height: 50px;
 }
 
-.eye, .eye:hover {
+/* Edge adds its own reveal button alongside the one in AuthForm. */
+.field input::-ms-reveal {
+  display: none;
+}
+
+.eye {
   position: absolute;
-  right: 3px;
+  right: 5px;
   background: transparent;
   color: inherit;
-  padding: 0 12px;
+  min-height: 40px;
+  width: 40px;
+  padding: 0;
+}
+
+.eye:hover, .eye:focus-visible {
+  color: var(--green);
+  background: #eaf6f2;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px #08766420;
+}
+
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--dark);
+  box-shadow: inset 0 0 0 50px #f3fbf8;
+}
+
+.password-hint {
+  margin-top: 7px;
+  font-size: .84rem;
 }
 
 .auth-link {
@@ -130,5 +158,20 @@
 
   .art-panel {
     display: none;
+  }
+}
+
+@media (max-height: 820px) {
+  .auth-panel {
+    padding-block: 16px;
+  }
+
+  .auth-content {
+    padding-block: 30px;
+  }
+
+  .auth-content form {
+    gap: 16px;
+    margin: 24px 0 20px;
   }
 }

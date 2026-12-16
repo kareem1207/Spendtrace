@@ -69,13 +69,16 @@ export default function AuthForm({ signingUp = false }) {
               <div className="field">
                 <Icon name="lock" />
                 <input id="password" name="password" type={visible ? 'text' : 'password'}
-                  placeholder={signingUp ? 'At least 8 characters' : 'Enter your password'}
+                  placeholder={signingUp ? 'Create a password' : 'Enter your password'}
+                  aria-describedby={signingUp ? 'password-hint' : undefined}
                   autoComplete={signingUp ? 'new-password' : 'current-password'} required />
                 <button type="button" className="eye" onClick={() => setVisible(!visible)}
+                  aria-controls="password"
                   aria-label={visible ? 'Hide password' : 'Show password'}>
                   <Icon name={visible ? 'hidden' : 'eye'} />
                 </button>
               </div>
+              {signingUp && <p id="password-hint" className="password-hint">Use at least 8 characters.</p>}
             </div>
             {error && <p className="error" role="alert">{error}</p>}
             <button disabled={busy}>

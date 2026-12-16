@@ -4,6 +4,9 @@ import { Building2, ChevronsUpDown, Eye, FlaskConical, X } from 'lucide-react'
 import { useAuth } from '../context/auth'
 import { useWorkspaces } from '../context/workspaces'
 import WorkspaceProvider from '../context/WorkspaceContext'
+import CurrencyProvider from '../context/CurrencyContext'
+import { useCurrency } from '../context/currency'
+import CurrencyPicker, { CurrencyNotice } from './CurrencyPicker'
 import Brand from './Brand'
 import Icon from './Icon'
 import './Layout.css'
@@ -19,6 +22,7 @@ const pages = [
 
 function WorkspaceLayout({ preview, setPreview }) {
   const { user, logout } = useAuth()
+  const { saving } = useCurrency()
   const { workspaces, workspace } = useWorkspaces()
   const navigate = useNavigate()
   const location = useLocation()
@@ -85,10 +89,11 @@ function WorkspaceLayout({ preview, setPreview }) {
               <ChevronsUpDown size={16} />
             </div>
           )}
+          {workspace && <CurrencyPicker startingPreview={starting} />}
           {import.meta.env.DEV && workspace && (
             <div className="preview-tools">
               {preview && <span role="status"><FlaskConical size={16} /> Sample data</span>}
-              <button className="secondary" disabled={starting} onClick={togglePreview}>
+              <button className="secondary" disabled={starting || saving} onClick={togglePreview}>
                 {preview ? <X size={16} /> : <Eye size={16} />}
                 {preview ? 'Exit preview' : 'Preview sample data'}
               </button>
@@ -103,6 +108,7 @@ function WorkspaceLayout({ preview, setPreview }) {
           </div>
         </header>
         <main className="content">
+          {workspace && <CurrencyNotice />}
           {error && <p role="alert" className="error">{error}</p>}
           <Outlet key={preview ? 'preview' : 'live'} context={{ preview, setPreview }} />
         </main>
@@ -115,9 +121,11 @@ function WorkspaceSession() {
   const location = useLocation()
   const [preview, setPreview] = useState(null)
   return (
-    <WorkspaceProvider key={location.key}>
-      <WorkspaceLayout preview={preview} setPreview={setPreview} />
-    </WorkspaceProvider>
+    <CurrencyProvider preview={preview} setPreview={setPreview}>
+      <WorkspaceProvider key={location.key}>
+        <WorkspaceLayout preview={preview} setPreview={setPreview} />
+      </WorkspaceProvider>
+    </CurrencyProvider>
   )
 }
 

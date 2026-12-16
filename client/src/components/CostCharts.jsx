@@ -24,8 +24,9 @@ export default function CostCharts({ data, currency, filters }) {
   let maximum = 0
   let minimum = 0
   for (const item of days) {
-    maximum = Math.max(maximum, item.cost)
-    minimum = Math.min(minimum, item.cost)
+    const amount = item.cost * currency.rate
+    maximum = Math.max(maximum, amount)
+    minimum = Math.min(minimum, amount)
   }
   // Round the range so the grid has readable labels, including for credits.
   const interval = (maximum - minimum || 1) / 4
@@ -40,8 +41,8 @@ export default function CostCharts({ data, currency, filters }) {
   for (let index = highestTick; index >= lowestTick; index--) {
     ticks.push(index * step)
   }
-  const axis = new Intl.NumberFormat('en-US', {
-    style: 'currency', currency, notation: 'compact', maximumSignificantDigits: 3,
+  const axis = new Intl.NumberFormat(currency.locale, {
+    style: 'currency', currency: currency.code, notation: 'compact', maximumSignificantDigits: 3,
   })
   const scale = 100 / (maximum - minimum || 1)
   const zero = -minimum * scale
@@ -74,8 +75,9 @@ export default function CostCharts({ data, currency, filters }) {
             <div className="bars">
               {days.map(item => {
                 const amount = money(item.cost, currency)
-                const bottom = zero + Math.min(0, item.cost) * scale
-                const height = Math.abs(item.cost) * scale
+                const cost = item.cost * currency.rate
+                const bottom = zero + Math.min(0, cost) * scale
+                const height = Math.abs(cost) * scale
                 const spike = flagged.has(item.name)
                 const style = item.cost < 0 ? 'credit' : spike ? 'flagged' : ''
                 const label = shortDate.format(new Date(item.name))

@@ -137,6 +137,38 @@ header {
   border-color: var(--line);
 }
 
+.currency-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  min-height: 40px;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--pale);
+  border-radius: 10px;
+}
+
+.currency-picker select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+}
+
+.currency-picker:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.rate-note {
+  margin-bottom: 16px;
+  font-size: .8rem;
+  color: var(--muted);
+}
+
 .preview-tools {
   margin-right: 10px;
   padding-right: 22px;
@@ -376,7 +408,8 @@ header {
   }
 
   .switcher {
-    max-width: 78%;
+    flex: 1;
+    max-width: none;
   }
 
   .preview-tools {

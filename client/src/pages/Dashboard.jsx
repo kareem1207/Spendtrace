@@ -4,6 +4,7 @@ import { BellRing, ChevronRight, SlidersHorizontal } from 'lucide-react'
 import useWorkspaceApi from '../hooks/useWorkspaceApi'
 import useWorkspaceData from '../hooks/useWorkspaceData'
 import { monthLabel } from '../format'
+import { useCurrency } from '../context/currency'
 import LoadState from '../components/LoadState'
 import CostFilters from '../components/CostFilters'
 import CostCharts from '../components/CostCharts'
@@ -13,6 +14,7 @@ import Spikes from '../components/Spikes'
 export default function Dashboard() {
   const [filters, setFilters] = useState({})
   const { getReport } = useWorkspaceApi()
+  const { currency } = useCurrency()
   const { workspace, data, busy, error, retry } = useWorkspaceData(getReport, filters)
   const path = '/workspaces/' + workspace.id
 
@@ -28,7 +30,7 @@ export default function Dashboard() {
       <div className="report-heading">
         <div>
           <h1>Cloud spending</h1>
-          <p>{workspace.name} · {workspace.currency} · UTC</p>
+          <p>{workspace.name} · {currency.code} · UTC</p>
         </div>
         {hasImports && (
           <details className="filter-panel">
@@ -65,9 +67,9 @@ export default function Dashboard() {
       {hasImports && !days.length && <p className="panel">No charges match these filters.</p>}
       {days.length > 0 && (
         <>
-          <Metrics data={data} currency={workspace.currency} />
-          <CostCharts data={data} currency={workspace.currency} filters={filters} />
-          <Spikes spikes={data.spikes} workspace={workspace} repo={data.repo} />
+          <Metrics data={data} currency={currency} />
+          <CostCharts data={data} currency={currency} filters={filters} />
+          <Spikes spikes={data.spikes} workspace={workspace} repo={data.repo} currency={currency} />
         </>
       )}
     </>

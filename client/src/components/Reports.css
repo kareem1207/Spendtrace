@@ -96,7 +96,7 @@ input::file-selector-button {
   cursor: pointer;
 }
 
-.record > div {
+.record > div:first-child {
   flex: 1 1 240px;
 }
 
@@ -184,6 +184,7 @@ input::file-selector-button {
 }
 
 .metrics > * {
+  container-type: inline-size;
   padding: 19px 21px;
   margin: 0;
   color: var(--ink);
@@ -230,7 +231,7 @@ input::file-selector-button {
 
 .metrics strong {
   display: block;
-  font-size: clamp(1.5rem, 2.05vw, 2.3rem);
+  font-size: clamp(1rem, 13cqi, 2.3rem);
   letter-spacing: -.045em;
   margin: 11px 0 5px;
 }
@@ -451,7 +452,8 @@ input::file-selector-button {
 }
 
 .ring strong {
-  font-size: .96rem;
+  font-size: .86rem;
+  text-align: center;
   letter-spacing: -.04em;
   max-width: 96px;
 }

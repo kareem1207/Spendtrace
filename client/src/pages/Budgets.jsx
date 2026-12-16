@@ -3,15 +3,28 @@ import useWorkspaceApi from '../hooks/useWorkspaceApi'
 import useWorkspaceData from '../hooks/useWorkspaceData'
 import LoadState from '../components/LoadState'
 import { money, monthLabel } from '../format'
+import { useCurrency } from '../context/currency'
+import { usd } from '../currency'
 
 export default function Budgets() {
   const { deleteBudget, getReport, saveBudget } = useWorkspaceApi()
   const { workspace, data, busy, error, update, retry } = useWorkspaceData(getReport)
   const [editing, setEditing] = useState(null)
+  const [draft, setDraft] = useState(null)
   const [notice, setNotice] = useState('')
   const [today] = useState(() => new Date().toISOString())
   const canEdit = workspace.role !== 'engineer'
-  const currency = workspace.currency
+  const { currency, loading, saving } = useCurrency()
+
+  // Keep the rate used when typing. Switching currencies must preserve the shared USD limit.
+  let amount = editing?.amount
+  if (draft) {
+    amount = Math.round(Number(draft.value) * 100 / draft.rate) / 100
+  }
+  let input = amount ? (amount * currency.rate).toFixed(2) : ''
+  if (draft?.rate === currency.rate) {
+    input = draft.value
+  }
 
   if (!data) {
     return <LoadState error={error} retry={retry} />
@@ -23,11 +36,12 @@ export default function Budgets() {
     event.preventDefault()
     const form = event.currentTarget
     const fields = Object.fromEntries(new FormData(form))
-    fields.amount = Number(fields.amount)
+    fields.amount = amount
     fields.threshold = Number(fields.threshold)
     setNotice('')
     const saved = await update(() => saveBudget(workspace.id, editing?.id, fields))
     if (saved) {
+      setDraft(null)
       setEditing(null)
       form.reset()
       setNotice('Budget saved.')
@@ -36,6 +50,7 @@ export default function Budgets() {
 
   function edit(budget) {
     setNotice('')
+    setDraft(null)
     setEditing(budget)
     window.scrollTo(0, 0)
   }
@@ -45,6 +60,7 @@ export default function Budgets() {
       setNotice('')
       const deleted = await update(() => deleteBudget(workspace.id, budget.id))
       if (deleted) {
+        setDraft(null)
         setEditing(null)
         setNotice('Budget deleted.')
       }
@@ -73,9 +89,11 @@ export default function Budgets() {
                 </datalist>
               </label>
               <label>
-                Limit ({currency})
+                Limit ({currency.code})
                 <input name="amount" type="number" placeholder="1,000" required min="0.01"
-                  max="1000000000000" step="0.01" defaultValue={editing?.amount} />
+                  max={(1e12 * currency.rate).toFixed(2)} step="0.01" value={input}
+                  disabled={busy || loading || saving}
+                  onChange={event => setDraft({ value: event.target.value, rate: currency.rate })} />
               </label>
               <label>
                 Warn at (%)
@@ -84,11 +102,17 @@ export default function Budgets() {
               </label>
             </div>
             <p>Leave service blank for all spending or use an exact service name.</p>
+            {currency.code !== 'USD' && (
+              <p>Shared limit in USD{amount ? ' · ' + money(amount, usd) : ''}. Rounded to the nearest US cent.</p>
+            )}
+            {input && !amount && <p role="alert">Enter a limit worth at least one US cent.</p>}
             <div className="actions">
-              <button disabled={busy}>{editing ? 'Save changes' : 'Create budget'}</button>
+              <button disabled={busy || loading || saving || !amount}>
+                {editing ? 'Save changes' : 'Create budget'}
+              </button>
               {editing && (
                 <button type="button" className="secondary" disabled={busy}
-                  onClick={() => setEditing(null)}>Cancel</button>
+                  onClick={() => edit(null)}>Cancel</button>
               )}
             </div>
           </form>

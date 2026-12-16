@@ -1,10 +1,11 @@
 export function money(value, currency) {
-  const format = new Intl.NumberFormat('en-US', {
+  const amount = value * currency.rate
+  const format = new Intl.NumberFormat(currency.locale, {
     style: 'currency',
-    currency,
-    maximumFractionDigits: Math.abs(value) < 1 ? 6 : 2,
+    currency: currency.code,
+    maximumFractionDigits: Math.abs(amount) < 1 ? 6 : undefined,
   })
-  return format.format(value)
+  return format.format(amount)
 }
 
 export function utcTime(value) {

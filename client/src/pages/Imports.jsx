@@ -5,9 +5,12 @@ import useWorkspaceData from '../hooks/useWorkspaceData'
 import LoadState from '../components/LoadState'
 import Icon from '../components/Icon'
 import { money, utcTime } from '../format'
+import { useCurrency } from '../context/currency'
+import { usd } from '../currency'
 
 export default function Imports() {
   const { deleteImport, listImports, uploadCsv } = useWorkspaceApi()
+  const { currency } = useCurrency()
   const { workspace, data, busy, error, update, retry } = useWorkspaceData(listImports)
   const [notice, setNotice] = useState('')
   const canEdit = workspace.role !== 'engineer'
@@ -69,7 +72,10 @@ export default function Imports() {
             <p>{item.start} – {item.end} · {item.rowCount.toLocaleString()} rows</p>
             <p>{item.uploadedBy} · {utcTime(item.createdAt)}</p>
           </div>
-          <strong>{money(item.total, item.currency)}</strong>
+          <div>
+            <strong>{money(item.total, currency)}</strong>
+            {currency.code !== item.currency && <p>{money(item.total, usd)} billed</p>}
+          </div>
           {canEdit && (
             <button className="remove" disabled={busy} onClick={() => remove(item)}>Remove</button>
           )}

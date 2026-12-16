@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { me } from '../api/auth'
+import { me, updateCurrency } from '../api/auth'
 import { AuthContext } from './auth'
 
 export default function AuthProvider({ children }) {
@@ -15,6 +15,16 @@ export default function AuthProvider({ children }) {
   function startSession(session) {
     localStorage.setItem('token', session.token)
     setUser(session.user)
+  }
+
+  async function saveCurrency(displayCurrency) {
+    await updateCurrency(displayCurrency)
+    setUser(current => {
+      if (current?.id !== user.id) {
+        return current
+      }
+      return { ...current, displayCurrency }
+    })
   }
 
   useEffect(() => {
@@ -60,7 +70,7 @@ export default function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, startSession, logout }}>
+    <AuthContext.Provider value={{ user, startSession, logout, saveCurrency }}>
       {children}
     </AuthContext.Provider>
   )

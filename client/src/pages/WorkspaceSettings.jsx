@@ -84,7 +84,7 @@ export default function WorkspaceSettings() {
   return (
     <>
       <h1>Workspace settings</h1>
-      <p>{workspace.name} · {workspace.currency}</p>
+      <p>{workspace.name} · {workspace.currency} billing</p>
       <RoleGate role="admin">
         <section className="panel">
           <h2>{preview ? 'Add a sample member' : 'Add a member'}</h2>

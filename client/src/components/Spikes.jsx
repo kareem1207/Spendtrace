@@ -3,8 +3,7 @@ import { ChevronDown, Zap } from 'lucide-react'
 import { money } from '../format'
 import Deployment from './Deployment'
 
-export default function Spikes({ spikes, repo, workspace }) {
-  const { currency } = workspace
+export default function Spikes({ spikes, repo, workspace, currency }) {
   return (
     <section className="panel spikes" id="spikes">
       <div className="split">

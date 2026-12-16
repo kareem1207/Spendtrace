@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useOutletContext } from 'react-router-dom'
 import { addMember, changeRole, removeMember } from '../api/workspaces'
 import { errorMessage } from '../api/client'
 import { useAuth } from '../context/auth'
@@ -11,11 +11,13 @@ import Icon from '../components/Icon'
 
 export default function WorkspaceSettings() {
   const { workspace } = useWorkspaces()
+  const { preview, setPreview } = useOutletContext()
+  const members = preview ?? workspace.members
   const { user } = useAuth()
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const admins = workspace.members.filter(member => member.role === 'admin')
+  const admins = members.filter(member => member.role === 'admin')
 
   async function update(action, leaving = false) {
     setBusy(true)
@@ -32,15 +34,48 @@ export default function WorkspaceSettings() {
   function add(event) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
-    const email = fields.get('email').trim()
+    const email = fields.get('email').trim().toLowerCase()
+    const role = fields.get('role')
     if (!validEmail(email)) {
       setError('Enter a valid email address.')
       return
     }
-    update(() => addMember(workspace.id, email, fields.get('role')))
+
+    if (preview) {
+      if (members.some(member => member.user.email === email)) {
+        setError('This person is already in the preview.')
+        return
+      }
+      const person = { id: email, email, name: email.split('@')[0] }
+      setPreview([...members, { user: person, role }])
+      setError('')
+      event.currentTarget.reset()
+      return
+    }
+    update(() => addMember(workspace.id, email, role))
+  }
+
+  function editRole(person, role) {
+    if (preview) {
+      const updated = members.map(member => {
+        if (member.user.id === person.id) {
+          return { ...member, role }
+        }
+        return member
+      })
+      setPreview(updated)
+      setError('')
+      return
+    }
+    update(() => changeRole(workspace.id, person.id, role))
   }
 
   function remove(person) {
+    if (preview) {
+      setPreview(members.filter(member => member.user.id !== person.id))
+      setError('')
+      return
+    }
     if (window.confirm(`Remove ${person.name} from ${workspace.name}?`)) {
       update(() => removeMember(workspace.id, person.id), person.id === user.id)
     }
@@ -52,8 +87,10 @@ export default function WorkspaceSettings() {
       <p>{workspace.name} · {workspace.currency}</p>
       <RoleGate role="admin">
         <section className="panel">
-          <h2>Add a member</h2>
-          <p>Use the email address of an existing Spendtrace account.</p>
+          <h2>{preview ? 'Add a sample member' : 'Add a member'}</h2>
+          <p>{preview
+            ? 'Try any example email address. No account is needed.'
+            : 'Use the email address of an existing Spendtrace account.'}</p>
           <form className="inline-form" onSubmit={add} noValidate>
             <label>
               Email address
@@ -69,9 +106,9 @@ export default function WorkspaceSettings() {
       </RoleGate>
 
       {error && <p className="error" role="alert">{error}</p>}
-      <h2>Members ({workspace.members.length})</h2>
+      <h2>{preview ? 'Sample members' : 'Members'} ({members.length})</h2>
       <ul className="panel members">
-        {workspace.members.map(({ user: person, role }) => {
+        {members.map(({ user: person, role }) => {
           const lastAdmin = role === 'admin' && admins.length === 1
           return (
             <li key={person.id}>
@@ -85,10 +122,7 @@ export default function WorkspaceSettings() {
                   value={role}
                   label={`Role for ${person.name}`}
                   disabled={busy || lastAdmin}
-                  onChange={event => {
-                    const nextRole = event.target.value
-                    update(() => changeRole(workspace.id, person.id, nextRole))
-                  }}
+                  onChange={event => editRole(person, event.target.value)}
                 />
                 <button className="remove" disabled={busy || lastAdmin}
                   onClick={() => remove(person)}>Remove</button>

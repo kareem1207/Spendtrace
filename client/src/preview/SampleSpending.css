@@ -1,0 +1,111 @@
+.sample-spending {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 18px;
+  margin-top: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sample-spending .panel {
+  margin: 0;
+  min-width: 0;
+}
+
+.daily-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 26px;
+}
+
+.daily-chart button {
+  flex-direction: column;
+  justify-content: end;
+  padding: 6px 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: .8rem;
+}
+
+.daily-chart button:hover, .daily-chart button[aria-pressed="true"] {
+  background: #eef8f5;
+  color: var(--green);
+}
+
+.daily-chart span {
+  width: min(76%, 42px);
+  border-radius: 6px 6px 2px 2px;
+  background: #58bda3;
+}
+
+.daily-chart button[aria-pressed="true"] span {
+  background: var(--dark);
+}
+
+.spend-period, .service-cost {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.spend-period h2 {
+  margin: 0;
+}
+
+.spend-period button {
+  padding: 0 6px;
+  min-height: 30px;
+  color: var(--green);
+  background: #e2f6f0;
+  font-size: .85rem;
+}
+
+.spend-total {
+  display: block;
+  margin: 10px 0 30px;
+  font-size: 2.1rem;
+  letter-spacing: -.04em;
+}
+
+.service-cost {
+  gap: 8px;
+  margin-top: 20px;
+  font-size: .92rem;
+}
+
+.service-cost progress {
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #e6f1ed;
+  width: 100%;
+  height: 8px;
+}
+
+.service-cost progress::-webkit-progress-bar {
+  background: #e6f1ed;
+}
+
+.service-cost progress::-webkit-progress-value {
+  border-radius: 5px;
+  background: var(--green);
+}
+
+.service-cost progress::-moz-progress-bar {
+  border-radius: 5px;
+  background: var(--green);
+}
+
+@media (max-width: 1050px) {
+  .sample-spending {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 440px) {
+  .daily-chart button {
+    font-size: .7rem;
+  }
+}

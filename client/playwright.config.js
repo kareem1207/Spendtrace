@@ -6,6 +6,8 @@ export default defineConfig({
   timeout: 60000,
   use: {
     actionTimeout: 7000,
+    locale: 'en-US',
+    timezoneId: 'America/New_York',
     channel: process.platform === 'win32' ? 'msedge' : undefined,
     baseURL: 'http://127.0.0.1:5188',
     screenshot: 'only-on-failure',

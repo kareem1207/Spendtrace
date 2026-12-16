@@ -3,9 +3,16 @@ import helpers from '../../server/test/helpers.js'
 
 const { app, stop } = await helpers.startDatabase()
 
-// Only the upstream GitHub HTTP calls are simulated. The browser uses the real API.
+// Simulate external providers. The browser uses the real Spendtrace API.
 const originalFetch = global.fetch
 global.fetch = async (url, options) => {
+  if (String(url).startsWith('https://api.frankfurter.dev/v2/rates?')) {
+    const date = new Date().toISOString().slice(0, 10)
+    const quotes = { INR: 90, CNY: 7, GBP: 0.8 }
+    return Response.json(Object.entries(quotes).map(([quote, rate]) => ({
+      base: 'USD', quote, rate, date,
+    })))
+  }
   if (!String(url).startsWith('https://api.github.com/')) {
     return originalFetch(url, options)
   }

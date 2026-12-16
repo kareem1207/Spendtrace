@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import path from 'node:path'
+import { detectCurrency } from '../src/currency'
 
 const example = path.resolve('public/focus-example.csv')
 
@@ -26,6 +27,86 @@ async function noOverflow(page) {
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(page.viewportSize().width)
 }
+
+test('automatic currency uses the time zone, then browser region', () => {
+  expect(detectCurrency('Asia/Calcutta', 'en-US')).toBe('INR')
+  expect(detectCurrency('Asia/Shanghai', 'en-US')).toBe('CNY')
+  expect(detectCurrency('Europe/London', 'en-US')).toBe('GBP')
+  expect(detectCurrency('UTC', 'en-IN')).toBe('INR')
+  expect(detectCurrency('UTC', 'de-DE')).toBe('EUR')
+  expect(detectCurrency('UTC', 'en')).toBe('USD')
+})
+
+test.describe('display currency', () => {
+  test.use({ timezoneId: 'Asia/Kolkata' })
+
+  test('converts real imports and budgets and isolates preview changes', async ({ page }, info) => {
+    await signUp(page, 'currency')
+    await createWorkspace(page, 'Cloud India')
+    const picker = page.getByLabel('Display currency')
+    await expect(picker).toHaveValue('auto')
+    await expect(page.locator('.rate-note')).toContainText('90 INR')
+    await openPage(page, 'Billing imports')
+    await page.getByLabel('Billing file').setInputFiles(example)
+    await page.getByText('Upload CSV').click()
+    await expect(page.locator('.record')).toContainText('₹65,340.00')
+    await expect(page.locator('.record')).toContainText('$726.00 billed')
+    await openPage(page, 'Budgets')
+    await page.getByLabel('Limit (INR)').fill('90000')
+    await expect(page.getByText(/Shared limit/)).toContainText('$1,000.00')
+    await page.getByText('Create budget', { exact: true }).click()
+    await expect(page.locator('.budget')).toContainText('₹90,000.00')
+    await page.getByText('Edit', { exact: true }).click()
+    await picker.selectOption('GBP')
+    await expect(page.getByLabel('Limit (GBP)')).toHaveValue('800.00')
+    await page.getByText('Save changes').click()
+    await expect(page.getByText('Budget saved.')).toBeVisible()
+    await page.reload()
+    await expect(picker).toHaveValue('GBP')
+    await expect(page.locator('.budget')).toContainText('£800.00')
+    await openPage(page, 'Dashboard')
+    await expect(page.locator('.metrics')).toContainText('£580.80')
+    const writes = []
+    page.on('request', request => {
+      if (request.url().endsWith('/auth/currency')) {
+        writes.push(request.method())
+      }
+    })
+    await page.getByText('Preview sample data').click()
+    await picker.selectOption('CNY')
+    await expect(page.locator('.metrics')).toContainText('¥20,419.00')
+    await picker.selectOption('auto')
+    await expect(page.locator('.metrics')).toContainText('₹2,62,530.00')
+    await expect(page.locator('.spikes')).toContainText('₹450.00')
+    await expect(page.locator('.axis')).toContainText('₹')
+    await page.screenshot({ path: info.outputPath('rupees.png') })
+    await page.locator('.bars button').first().click()
+    await expect(page.locator('.ring')).toContainText('₹15,300.00')
+    await page.setViewportSize({ width: 375, height: 810 })
+    await noOverflow(page)
+    await page.screenshot({ path: info.outputPath('rupees-mobile.png'), fullPage: true })
+    await openPage(page, 'Budgets')
+    await expect(page.locator('.budget').first()).toContainText('₹3,24,000.00')
+    await page.getByText('Exit preview').click()
+    expect(writes).toEqual([])
+    await expect(picker).toHaveValue('GBP')
+    await picker.selectOption('USD')
+    await expect(page.locator('.budget')).toContainText('$1,000.00')
+  })
+
+  test('missing rates show USD explicitly and retry restores the selected currency', async ({ page }) => {
+    await page.route('**/api/rates', route => route.fulfill({ status: 503 }))
+    await signUp(page, 'outage')
+    await createWorkspace(page, 'Backup')
+    await openPage(page, 'Dashboard')
+    await page.getByText('Preview sample data').click()
+    await expect(page.getByRole('alert')).toContainText('INR rate unavailable. Showing USD.')
+    await expect(page.locator('.metrics')).toContainText('$2,917.00')
+    await page.unroute('**/api/rates')
+    await page.getByText('Retry', { exact: true }).click()
+    await expect(page.locator('.metrics')).toContainText('₹2,62,530.00')
+  })
+})
 
 test('upload, filter, budget, correlate deployments and remove imported data', async ({ page }, info) => {
   const errors = []

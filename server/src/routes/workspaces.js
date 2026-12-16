@@ -5,6 +5,7 @@ const requireAuth = require('../middleware/requireAuth');
 const requireRole = require('../middleware/requireRole');
 const validate = require('../middleware/validate');
 const billing = require('./billing');
+const github = require('./github');
 
 const router = Router();
 const workspaceId = validate(schemas.workspaceParams, 'params');
@@ -15,6 +16,7 @@ router.post('/', requireAuth, validate(schemas.create), workspaces.create);
 router.get('/', requireAuth, workspaces.list);
 router.get('/:workspaceId', requireAuth, workspaceId, requireRole(), workspaces.getOne);
 router.use('/:workspaceId/billing', requireAuth, workspaceId, billing);
+router.use('/:workspaceId/github', requireAuth, workspaceId, github);
 
 router.post(
   '/:workspaceId/members',

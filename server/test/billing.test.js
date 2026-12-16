@@ -119,3 +119,66 @@ test('filters keep history for spikes and use unfiltered totals for monthly aler
   await finance('delete', path).expect(204);
   await finance('delete', '/billing/budgets/' + overall.id).expect(204);
 });
+
+test('GitHub sync preserves history, correlates successes and never saves a token', async t => {
+  const repo = 'example/infra';
+  const token = 'temporary-test-value';
+  await engineer('put', '/github').send({ repo }).expect(403);
+  await outsider('get', '/github').expect(404);
+  await admin('put', '/github').send({ repo: '../bad' }).expect(400);
+  await admin('post', '/github/sync').send({}).expect(400);
+  let limited = false;
+  const calls = [];
+  t.mock.method(global, 'fetch', async (url, options) => {
+    calls.push(url);
+    if (limited) {
+      return new Response('', { status: 429 });
+    }
+    assert.equal(options.headers.Authorization, 'Bearer ' + token);
+    assert.ok(url.startsWith('https://api.github.com/repos/example/infra/deployments'));
+    if (url.includes('/1/statuses')) {
+      return Response.json([
+        { state: 'inactive', created_at: '2026-01-05T18:00:00Z' },
+        { state: 'success', created_at: '2026-01-03T22:00:00Z' },
+      ]);
+    }
+    if (url.includes('/2/statuses')) {
+      return Response.json([{ state: 'failure', created_at: '2026-01-04T11:00:00Z' }]);
+    }
+    if (url.includes('/3/statuses')) {
+      return Response.json([{ state: 'success', created_at: '2026-01-05T00:00:00Z' }]);
+    }
+    return Response.json([1, 2, 3].map(id => ({
+      id, environment: 'production', ref: 'main', sha: 'abc123',
+      created_at: '2026-01-03T20:00:00Z', creator: { login: 'dev' },
+    })));
+  });
+  const linked = await admin('put', '/github').send({
+    repo: 'https://github.com/example/infra.git', token,
+  }).expect(200);
+  assert.equal(linked.body.repo, repo);
+  assert.equal(calls.length, 4);
+  await admin('post', '/github/sync').send({ token }).expect(200);
+  limited = true;
+  await admin('post', '/github/sync').send({ token }).expect(429);
+  const history = await finance('get', '/github').expect(200);
+  assert.equal(history.body.deployments.length, 3);
+  const { Workspace } = require('../src/models/Workspace');
+  const saved = await Workspace.findById(workspaceId).lean();
+  assert.equal(JSON.stringify(saved).includes(token), false);
+  const csv = [
+    header,
+    '2026-01-01,API,8,USD,AWS,East,1',
+    '2026-01-02,API,8,USD,AWS,East,1',
+    '2026-01-03,API,8,USD,AWS,East,1',
+    '2026-01-04,API,50,USD,AWS,East,1',
+  ].join('\n');
+  const file = await upload(finance, csv).expect(201);
+  const report = await engineer('get', '/billing/analytics').expect(200);
+  const matches = report.body.spikes[0].deployments;
+  assert.deepEqual(matches.map(item => item.githubId), ['1']);
+  await admin('delete', '/github').expect(204);
+  const cleared = await admin('get', '/billing/analytics').expect(200);
+  assert.deepEqual(cleared.body.spikes[0].deployments, []);
+  await admin('delete', '/billing/imports/' + file.body.item.id).expect(204);
+});

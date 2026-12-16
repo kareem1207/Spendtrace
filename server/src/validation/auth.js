@@ -9,10 +9,11 @@ const password = z.string()
   .refine(value => Buffer.byteLength(value) <= 72, 'Use 72 bytes or fewer.');
 
 const login = z.object({ email, password });
-const register = login.extend({
+const profile = z.object({
   name: z.string().trim().min(1, 'Enter your name.'),
 });
+const register = login.extend(profile.shape);
 
 const currency = z.object({ displayCurrency: z.enum(preferences) });
 
-module.exports = { email, login, register, currency };
+module.exports = { email, login, register, profile, currency };

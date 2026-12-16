@@ -13,6 +13,11 @@ async function saveCurrency(user, displayCurrency) {
   await User.updateOne({ _id: user.id }, { displayCurrency });
 }
 
+async function rename(user, name) {
+  // Only change the signed-in user's name. Membership and login details stay intact.
+  await User.updateOne({ _id: user.id }, { name });
+}
+
 function createSession(user) {
   const token = jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: '7d' });
   return { token, user: profile(user) };
@@ -42,4 +47,4 @@ async function login({ email, password }) {
   return createSession(user);
 }
 
-module.exports = { register, login, profile, saveCurrency };
+module.exports = { register, login, profile, rename, saveCurrency };

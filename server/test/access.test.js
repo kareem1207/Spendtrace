@@ -49,6 +49,23 @@ test('registration, login, session restoration and API errors', async () => {
   await first('delete', '/billing/imports/invalid').expect(400);
 });
 
+test('profile edits only change the signed-in user’s display name', async () => {
+  const { app } = database;
+  const path = '/api/auth/me';
+  const alice = api(app, owner);
+  await request(app).patch(path).send({ name: 'Alice' }).expect(401);
+  await alice('patch', path).send({ name: '   ' }).expect(400);
+  await alice('patch', path).send({
+    name: '  Alice Chen  ', id: teammate.user.id, email: 'other@example.com', displayCurrency: 'GBP',
+  }).expect(204);
+  const me = await alice('get', path).expect(200);
+  const bob = await api(app, teammate)('get', path).expect(200);
+  assert.deepEqual(me.body.user, { ...owner.user, name: 'Alice Chen' });
+  assert.deepEqual(bob.body.user, teammate.user);
+  const response = await first('get', '').expect(200);
+  assert.equal(response.body.workspace.members[0].user.name, 'Alice Chen');
+});
+
 test('currency preferences are private to the signed-in account', async () => {
   const { app } = database;
   const path = '/api/auth/currency';

@@ -1,0 +1,16 @@
+import client from './client'
+
+export async function register(fields) {
+  const response = await client.post('/auth/register', fields)
+  return response.data
+}
+
+export async function login(fields) {
+  const response = await client.post('/auth/login', fields)
+  return response.data
+}
+
+export async function me() {
+  const response = await client.get('/auth/me')
+  return response.data.user
+}

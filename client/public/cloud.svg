@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 460" fill="none">
+  <defs>
+    <linearGradient id="top" x2=".8" y2="1">
+      <stop stop-color="#e6fff1"/>
+      <stop offset="1" stop-color="#70eabe"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#42b292"/>
+      <stop offset=".5" stop-color="#9cffe1"/>
+      <stop offset="1" stop-color="#20997e"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".7" y2="1">
+      <stop stop-color="#0c917c"/>
+      <stop offset="1" stop-color="#093d40"/>
+    </linearGradient>
+    <path id="tile" d="M312 46q18-10 36 0l145 80q18 10 0 20l-145 80q-18 10-36 0l-145-80q-18-10 0-20Z"/>
+    <path id="side" d="M158 136q0 6 9 10l145 80q18 10 36 0l145-80q9-4 9-10v18q0 6-9 10l-145 80q-18 10-36 0l-145-80q-9-4-9-10Z"/>
+    <g id="layer" stroke="#61d8b6">
+      <use href="#side" fill="#0d5650"/>
+      <use href="#tile" fill="url(#glass)"/>
+      <path d="m190 170 32 18" stroke="#91ffdc" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="node">
+      <circle r="13" fill="#58ddb6" opacity=".16"/>
+      <circle r="5" fill="#8cffcf"/>
+    </g>
+  </defs>
+  <g stroke="#65deb0" stroke-opacity=".6" stroke-width="1.5">
+    <path d="m0 125 106 59v50l98 54M0 328l100-55 59 33 50-28M660 102l-84 46v70l-95 52M660 315l-79-44-105 58"/>
+    <path stroke-dasharray="4 6" d="m0 173 61 34v34l119 66M660 152l-44 25v56l-102 57M55 460l148-82 40 22 87-48 136 75 80-44 114 62"/>
+  </g>
+  <use href="#node" x="106" y="184"/>
+  <use href="#node" x="100" y="273"/>
+  <use href="#node" x="576" y="218"/>
+  <use href="#node" x="581" y="271"/>
+  <use href="#tile" y="172" stroke="#5ed8ad" opacity=".45"/>
+  <use href="#layer" y="128"/>
+  <use href="#layer" y="64"/>
+  <use href="#side" fill="url(#edge)" stroke="#b8ffe7"/>
+  <use href="#tile" fill="url(#top)" stroke="#edfff8" stroke-width="2"/>
+  <g transform="matrix(1 .55 -1 .55 330 132)" stroke="#08735f" stroke-width="9" stroke-linejoin="round">
+    <path d="M-34 38a25 25 0 0 1-6-49 37 37 0 0 1 73-4 27 27 0 0 1 3 53Z"/>
+    <path d="M-20 16V3M0 16V-9M20 16v-38" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -7,7 +7,11 @@ async function start() {
   console.log('Database connected');
   app.listen(PORT, error => {
     if (error) {
-      console.error('Could not start HTTP listener');
+      if (error.code === 'EADDRINUSE') {
+        console.error('API port already in use. Stop the other server before restarting.');
+      } else {
+        console.error('Could not start HTTP listener', error.code);
+      }
       process.exit(1);
     }
     console.log('Spendtrace API listening');

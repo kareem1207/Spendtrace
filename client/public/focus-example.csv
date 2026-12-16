@@ -1,0 +1,15 @@
+ChargePeriodStart,ChargePeriodEnd,ServiceName,ProviderName,RegionName,BillingAccountId,BilledCost,BillingCurrency
+2026-12-01T00:00:00Z,2026-12-02T00:00:00Z,Compute,AWS,us-east-1,platform,64.25,USD
+2026-12-01T00:00:00Z,2026-12-02T00:00:00Z,Storage,Azure,eastus,data,21.40,USD
+2026-12-02T00:00:00Z,2026-12-03T00:00:00Z,Compute,AWS,us-east-1,platform,65.35,USD
+2026-12-02T00:00:00Z,2026-12-03T00:00:00Z,Storage,Azure,eastus,data,21.25,USD
+2026-12-03T00:00:00Z,2026-12-04T00:00:00Z,Compute,AWS,us-east-1,platform,70.40,USD
+2026-12-03T00:00:00Z,2026-12-04T00:00:00Z,Storage,Azure,eastus,data,25.35,USD
+2026-12-04T00:00:00Z,2026-12-05T00:00:00Z,Compute,AWS,us-east-1,platform,182.87,USD
+2026-12-04T00:00:00Z,2026-12-05T00:00:00Z,Storage,Azure,eastus,data,22.50,USD
+2026-12-05T00:00:00Z,2026-12-06T00:00:00Z,Compute,AWS,us-east-1,platform,81.95,USD
+2026-12-05T00:00:00Z,2026-12-06T00:00:00Z,Storage,Azure,eastus,data,20.15,USD
+2026-12-06T00:00:00Z,2026-12-07T00:00:00Z,Compute,AWS,us-east-1,platform,55.26,USD
+2026-12-06T00:00:00Z,2026-12-07T00:00:00Z,Storage,Azure,eastus,data,20.25,USD
+2026-12-07T00:00:00Z,2026-12-08T00:00:00Z,Compute,AWS,us-east-1,platform,51.77,USD
+2026-12-07T00:00:00Z,2026-12-08T00:00:00Z,Storage,Azure,eastus,data,23.25,USD

@@ -10,6 +10,9 @@ const paths = {
   settings: 'M3 7h4m4 0h10M3 17h10m4 0h4 M11 7a2 2 0 11-4 0 2 2 0 014 0 M17 17a2 2 0 11-4 0 2 2 0 014 0',
   logout: 'M10 4H4v16h6 M9 12h12m-5-5 5 5-5 5',
   plus: 'M5 12h14 M12 5v14',
+  upload: 'M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5',
+  budget: 'M3 6h17v14H3z M3 6l13-4v4 M20 11h-6v4h6',
+  branch: 'M6 3v12 M9 18a3 3 0 11-6 0 3 3 0 016 0 M21 6a3 3 0 11-6 0 3 3 0 016 0 M18 9q0 8-9 9',
 }
 
 export default function Icon({ name }) {

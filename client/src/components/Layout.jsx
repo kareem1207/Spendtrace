@@ -7,13 +7,15 @@ import Brand from './Brand'
 import Icon from './Icon'
 import { sampleMembers } from '../preview/sampleMembers'
 import './Layout.css'
+import './Reports.css'
 
 function WorkspaceLayout({ preview, setPreview }) {
   const { user, logout } = useAuth()
   const { workspaces, workspace } = useWorkspaces()
   const navigate = useNavigate()
   const location = useLocation()
-  const page = location.pathname.endsWith('/settings') ? 'settings' : 'dashboard'
+  const page = workspace ? location.pathname.split('/').filter(Boolean).at(-1) : 'dashboard'
+  const canPreview = page === 'dashboard' || page === 'settings'
 
   function switchWorkspace(event) {
     navigate(`/workspaces/${event.target.value}/${page}`)
@@ -32,6 +34,19 @@ function WorkspaceLayout({ preview, setPreview }) {
               <NavLink to={`/workspaces/${workspace.id}/dashboard`}>
                 <Icon name="grid" /> Dashboard
               </NavLink>
+              {!preview && (
+                <>
+                  <NavLink to={`/workspaces/${workspace.id}/imports`}>
+                    <Icon name="upload" /> Billing imports
+                  </NavLink>
+                  <NavLink to={`/workspaces/${workspace.id}/budgets`}>
+                    <Icon name="budget" /> Budgets
+                  </NavLink>
+                  <NavLink to={`/workspaces/${workspace.id}/deployments`}>
+                    <Icon name="branch" /> Deployments
+                  </NavLink>
+                </>
+              )}
               <NavLink to={`/workspaces/${workspace.id}/settings`}>
                 <Icon name="settings" /> Settings
               </NavLink>
@@ -56,7 +71,7 @@ function WorkspaceLayout({ preview, setPreview }) {
           </div>
         </header>
         <main className="content">
-          {import.meta.env.DEV && workspace && (
+          {import.meta.env.DEV && workspace && canPreview && (
             <div className={preview ? 'preview-bar active' : 'preview-bar'}>
               {preview && (
                 <div role="status">
@@ -70,7 +85,11 @@ function WorkspaceLayout({ preview, setPreview }) {
               </button>
             </div>
           )}
-          <Outlet key={preview ? 'preview' : 'live'} context={{ preview, setPreview }} />
+          {preview && !canPreview ? (
+            <button onClick={() => setPreview(null)}>Exit preview to view live data</button>
+          ) : (
+            <Outlet key={preview ? 'preview' : 'live'} context={{ preview, setPreview }} />
+          )}
         </main>
       </div>
     </div>

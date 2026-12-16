@@ -82,9 +82,9 @@ header select {
 }
 
 .content {
-  max-width: 980px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 52px 4vw;
+  padding: 40px 4vw;
   overflow-wrap: anywhere;
 }
 

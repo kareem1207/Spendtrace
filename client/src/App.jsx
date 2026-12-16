@@ -7,6 +7,9 @@ import Register from './pages/Register'
 import Workspaces from './pages/Workspaces'
 import WorkspaceSettings from './pages/WorkspaceSettings'
 import Dashboard from './pages/Dashboard'
+import Imports from './pages/Imports'
+import Budgets from './pages/Budgets'
+import Deployments from './pages/Deployments'
 import './App.css'
 
 export default function App() {
@@ -20,6 +23,9 @@ export default function App() {
             <Route path="/workspaces" element={<Layout />}>
               <Route index element={<Workspaces />} />
               <Route path=":workspaceId/dashboard" element={<Dashboard />} />
+              <Route path=":workspaceId/imports" element={<Imports />} />
+              <Route path=":workspaceId/budgets" element={<Budgets />} />
+              <Route path=":workspaceId/deployments" element={<Deployments />} />
               <Route path=":workspaceId/settings" element={<WorkspaceSettings />} />
             </Route>
           </Route>

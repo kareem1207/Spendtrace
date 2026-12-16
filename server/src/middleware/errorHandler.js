@@ -30,6 +30,9 @@ function publicError(error) {
   if (error.code === 11000) {
     return new AppError(409, 'Record already exists');
   }
+  if (error instanceof mongoose.Error.VersionError) {
+    return new AppError(409, 'The workspace changed. Refresh and try again.');
+  }
 
   return new AppError(500, 'Internal server error');
 }

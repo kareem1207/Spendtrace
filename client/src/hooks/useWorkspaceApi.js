@@ -6,5 +6,11 @@ const live = { ...billing, ...github }
 
 export default function useWorkspaceApi() {
   const { preview } = useOutletContext()
-  return preview ? preview.api : live
+  if (!preview) {
+    return live
+  }
+  return {
+    ...preview.api,
+    uploadCsv: (id, file) => preview.api.uploadCsv(id, file, preview.name),
+  }
 }

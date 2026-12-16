@@ -24,7 +24,7 @@ export default function createPreview(workspace, user) {
     return imports
   }
 
-  async function uploadCsv(id, file) {
+  async function uploadCsv(id, file, uploadedBy = user.name) {
     if (!file.name.toLowerCase().endsWith('.csv') || file.size >= 5 * 1024 * 1024) {
       throw new AppError(400, 'Choose a .csv file under 5 MB.')
     }
@@ -36,7 +36,7 @@ export default function createPreview(workspace, user) {
     }
     const parsed = parseFocus(bytes, workspace.currency)
     imports = [{
-      ...parsed, id: fileId, filename: file.name, uploadedBy: user.name,
+      ...parsed, id: fileId, filename: file.name, uploadedBy,
       currency: workspace.currency, createdAt: new Date().toISOString(),
     }, ...imports]
   }

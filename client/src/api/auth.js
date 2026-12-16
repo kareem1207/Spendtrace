@@ -18,3 +18,7 @@ export async function me() {
 export async function updateCurrency(displayCurrency) {
   await client.patch('/auth/currency', { displayCurrency })
 }
+
+export async function updateName(name) {
+  await client.patch('/auth/me', { name })
+}

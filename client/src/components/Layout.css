@@ -93,7 +93,7 @@
   margin-block: 15px;
 }
 
-header, .account, .inline-form, .workspace-row, .workspace-row a, .members li,
+header, .inline-form, .workspace-row, .workspace-row a, .members li,
 .switcher, .preview-tools, .preview-tools span {
   display: flex;
   align-items: center;
@@ -186,44 +186,6 @@ header {
   min-height: 37px;
   font-size: .81rem;
   padding: 0 12px;
-}
-
-.account {
-  min-width: 0;
-  max-width: 28%;
-  gap: 11px;
-  font-size: .86rem;
-}
-
-.account:only-child {
-  margin-left: auto;
-}
-
-.account div, .account strong {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.account small {
-  color: var(--muted);
-  display: block;
-  margin-top: 2px;
-  text-transform: capitalize;
-}
-
-.avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 39px;
-  height: 39px;
-  color: #803e24;
-  background: #ffddc9;
-  border-radius: 50%;
-  font-weight: 750;
 }
 
 .content {
@@ -382,10 +344,6 @@ header {
 
 @media (max-width: 720px) {
   .sidebar nav svg {
-    display: none;
-  }
-
-  .account div {
     display: none;
   }
 

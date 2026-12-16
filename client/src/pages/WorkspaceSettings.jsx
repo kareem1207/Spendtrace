@@ -110,17 +110,19 @@ export default function WorkspaceSettings() {
       <ul className="panel members">
         {members.map(({ user: person, role }) => {
           const lastAdmin = role === 'admin' && admins.length === 1
+          const isMe = user.id === person.id
+          const name = isMe ? user.name : person.name
           return (
             <li key={person.id}>
               <div className="member-info">
-                <strong>{person.name}{user.id === person.id && ' (you)'}</strong>
+                <strong>{name}{isMe && ' (you)'}</strong>
                 <p>{person.email}</p>
               </div>
               {workspace.role !== 'admin' && <span className="role">{role}</span>}
               <RoleGate role="admin">
                 <RoleSelect
                   value={role}
-                  label={`Role for ${person.name}`}
+                  label={`Role for ${name}`}
                   disabled={busy || lastAdmin}
                   onChange={event => editRole(person, event.target.value)}
                 />

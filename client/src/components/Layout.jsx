@@ -8,6 +8,7 @@ import CurrencyProvider from '../context/CurrencyContext'
 import { useCurrency } from '../context/currency'
 import CurrencyPicker, { CurrencyNotice } from './CurrencyPicker'
 import Brand from './Brand'
+import ProfileMenu from './ProfileMenu'
 import Icon from './Icon'
 import './Layout.css'
 import './Reports.css'
@@ -99,13 +100,7 @@ function WorkspaceLayout({ preview, setPreview }) {
               </button>
             </div>
           )}
-          <div className="account">
-            <span className="avatar">{user.name[0].toUpperCase()}</span>
-            <div>
-              <strong>{user.name}</strong>
-              {workspace && <small>{workspace.role}</small>}
-            </div>
-          </div>
+          <ProfileMenu preview={preview} setPreview={setPreview} startingPreview={starting} />
         </header>
         <main className="content">
           {workspace && <CurrencyNotice />}

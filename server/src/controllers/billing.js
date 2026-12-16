@@ -1,4 +1,7 @@
 const imports = require('../services/imports');
+const budgets = require('../services/budgets');
+const analytics = require('../services/analytics');
+const { filters } = require('../validation/billing');
 
 async function upload(req, res) {
   const item = await imports.save(req.workspace, req.user, req.file);
@@ -15,4 +18,20 @@ async function remove(req, res) {
   res.status(204).end();
 }
 
-module.exports = { upload, list, remove };
+async function report(req, res) {
+  const query = filters.parse(req.query);
+  const result = await analytics.report(req.workspace, query);
+  res.json(result);
+}
+
+async function saveBudget(req, res) {
+  await budgets.save(req.workspace._id, req.body, req.params.id);
+  res.status(204).end();
+}
+
+async function removeBudget(req, res) {
+  await budgets.remove(req.workspace._id, req.params.id);
+  res.status(204).end();
+}
+
+module.exports = { upload, list, remove, report, saveBudget, removeBudget };

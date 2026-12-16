@@ -73,3 +73,49 @@ test('access is checked before parsing uploads', async () => {
   await upload(outsider, example).expect(404);
   await outsider('get', '/billing/imports').expect(404);
 });
+
+test('filters keep history for spikes and use unfiltered totals for monthly alerts', async () => {
+  const csv = [
+    header,
+    '2026-01-01,Compute,10,USD,AWS,West,1',
+    '2026-01-02,Compute,10,USD,AWS,West,1',
+    '2026-01-03,Compute,10,USD,AWS,West,1',
+    '2026-01-04,Compute,50,USD,AWS,West,1',
+    '2026-01-04,Storage,20.15,USD,Other,East,2',
+    '2026-02-01,Compute,200,USD,AWS,West,1',
+  ].join('\n');
+  const { body } = await upload(admin, csv).expect(201);
+  const budget = { month: '2026-01', amount: 100, threshold: 80, service: 'Compute' };
+  await engineer('post', '/billing/budgets').send(budget).expect(403);
+  await finance('post', '/billing/budgets').send(budget).expect(204);
+  await admin('post', '/billing/budgets').send(budget).expect(409);
+  await admin('post', '/billing/budgets').send({ ...budget, service: '' }).expect(204);
+  const report = '/billing/analytics';
+  await outsider('get', report).expect(404);
+  await admin('get', report + '?start=2026-02-01&end=2026-01-01').expect(400);
+  const all = await admin('get', report).expect(200);
+  assert.equal(all.body.total, 300.15);
+  assert.equal(all.body.days.length, 5);
+  assert.equal(all.body.spikes.length, 1);
+  assert.deepEqual(all.body.options.service, ['Compute', 'Storage']);
+  const query = '?start=2026-01-04&end=2026-01-04&region=West&account=1&provider=AWS&service=Compute';
+  const filtered = await engineer('get', report + query).expect(200);
+  assert.equal(filtered.body.total, 50);
+  assert.equal(filtered.body.spikes[0].baseline, 10);
+  const [overall, scoped] = filtered.body.budgets;
+  assert.equal(overall.spent, 100.15);
+  assert.equal(overall.status, 'limit reached');
+  assert.equal(scoped.status, 'warning');
+  assert.equal(scoped.remaining, 20);
+  const path = '/billing/budgets/' + scoped.id;
+  await finance('put', path).send({ ...budget, amount: 0 }).expect(400);
+  await finance('put', path).send({ ...budget, amount: 200 }).expect(204);
+  const updated = await admin('get', report).expect(200);
+  assert.equal(updated.body.budgets[1].status, 'on track');
+  await admin('delete', '/billing/imports/' + body.item.id).expect(204);
+  const cleared = await admin('get', report).expect(200);
+  assert.equal(cleared.body.budgets[0].spent, 0);
+  assert.deepEqual(cleared.body.spikes, []);
+  await finance('delete', path).expect(204);
+  await finance('delete', '/billing/budgets/' + overall.id).expect(204);
+});

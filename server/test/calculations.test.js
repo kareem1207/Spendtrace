@@ -1,8 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const parseFocus = require('../src/services/parseFocus');
-const { detectSpikes } = require('../src/services/spikes');
-const Decimal = require('../src/utils/Decimal');
+const parseFocus = require('../shared/parseFocus.mjs').default;
+const { detectSpikes } = require('../shared/spikes.mjs');
+const Decimal = require('../shared/Decimal.mjs').default;
 
 const columns = 'ChargePeriodStart,ChargePeriodEnd,ServiceName,BilledCost,BillingCurrency,ServiceProviderName';
 

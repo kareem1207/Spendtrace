@@ -1,7 +1,7 @@
 const imports = require('../services/imports');
 const budgets = require('../services/budgets');
 const analytics = require('../services/analytics');
-const { filters } = require('../validation/billing');
+const { filters } = require('../../shared/schemas.mjs');
 
 async function upload(req, res) {
   const item = await imports.save(req.workspace, req.user, req.file);

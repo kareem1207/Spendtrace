@@ -4,7 +4,7 @@ const billing = require('../controllers/billing');
 const requireRole = require('../middleware/requireRole');
 const validate = require('../middleware/validate');
 const uploadCsv = require('../middleware/uploadCsv');
-const { budget } = require('../validation/billing');
+const { budget } = require('../../shared/schemas.mjs');
 
 const router = Router({ mergeParams: true });
 const member = requireRole();

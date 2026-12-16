@@ -1,7 +1,7 @@
 const { createHash } = require('node:crypto');
 const BillingImport = require('../models/BillingImport');
 const AppError = require('../utils/AppError');
-const parseFocus = require('./parseFocus');
+const parseFocus = require('../../shared/parseFocus.mjs').default;
 
 function summary(item) {
   return {

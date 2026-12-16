@@ -1,4 +1,4 @@
-const Decimal = require('../utils/Decimal');
+import Decimal from './Decimal.mjs';
 
 const dayMs = 86400000;
 
@@ -14,7 +14,7 @@ function nearbyDeployments(day, deployments) {
   });
 }
 
-function detectSpikes(byService, filters, deployments) {
+export function detectSpikes(byService, filters, deployments) {
   const spikes = [];
   for (const [service, days] of byService) {
     for (const [day, cost] of days) {
@@ -53,5 +53,3 @@ function detectSpikes(byService, filters, deployments) {
   }
   return spikes.sort((a, b) => b.increase - a.increase);
 }
-
-module.exports = { detectSpikes };

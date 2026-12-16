@@ -1,6 +1,6 @@
 const { Router } = require('express');
 const github = require('../controllers/github');
-const schemas = require('../validation/github');
+const schemas = require('../../shared/schemas.mjs');
 const requireRole = require('../middleware/requireRole');
 const validate = require('../middleware/validate');
 

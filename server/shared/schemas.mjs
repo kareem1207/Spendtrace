@@ -1,4 +1,4 @@
-const { z } = require('zod');
+import { z } from 'zod';
 
 const dimension = z.string().trim().max(250);
 const filters = z.object({
@@ -18,4 +18,12 @@ const budget = z.object({
   threshold: z.number().int().min(1).max(100).default(80),
 });
 
-module.exports = { filters, budget };
+const repository = z.string().trim()
+  .transform(value => value.replace(/^https:\/\/github\.com\//i, '').replace(/\/$/, '').replace(/\.git$/i, ''))
+  .refine(value => /^[a-zA-Z0-9-]{1,39}\/[a-zA-Z0-9._-]{1,100}$/.test(value)
+    && !/\/\.{1,2}$/.test(value), 'Enter owner/repository or a GitHub HTTPS repository URL.');
+
+const sync = z.object({ token: z.string().trim().max(512).optional() });
+const link = sync.extend({ repo: repository });
+
+export { budget, filters, sync, link };

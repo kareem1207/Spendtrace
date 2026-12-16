@@ -1,7 +1,7 @@
-const { parse, CsvError } = require('csv-parse/sync');
-const Decimal = require('../utils/Decimal');
-const { z } = require('zod');
-const AppError = require('../utils/AppError');
+import { parse, CsvError } from 'csv-parse/browser/esm/sync';
+import { z } from 'zod';
+import AppError from './AppError.mjs';
+import Decimal from './Decimal.mjs';
 
 const required = ['ChargePeriodStart', 'ServiceName', 'BilledCost', 'BillingCurrency'];
 const date = z.iso.date();
@@ -61,7 +61,7 @@ function readCharge(record, line, currency) {
   };
 }
 
-function parseFocus(buffer, currency) {
+export default function parseFocus(buffer, currency) {
   let input;
   try {
     input = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
@@ -107,5 +107,3 @@ function parseFocus(buffer, currency) {
   }
   return { charges, rowCount: count, start, end, total: total.toSignificantDigits(34).toString() };
 }
-
-module.exports = parseFocus;

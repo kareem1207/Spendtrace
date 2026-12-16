@@ -2,9 +2,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 700;
-  font-size: 1.45rem;
-  letter-spacing: -.045em;
+  font-weight: 810;
+  font-size: 1.36rem;
+  letter-spacing: -.05em;
 }
 
 .auth-page {
@@ -12,7 +12,7 @@
   grid-template-columns: 1fr 1fr;
   min-height: 100dvh;
   background: white;
-  padding: 20px;
+  padding: 18px;
 }
 
 .auth-panel {
@@ -79,19 +79,19 @@
 }
 
 .eye:hover, .eye:focus-visible {
-  color: var(--green);
-  background: #eaf6f2;
+  color: var(--primary);
+  background: var(--pale);
 }
 
 .field input:focus {
   outline: none;
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px #08766420;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px #5748e720;
 }
 
 .field input:-webkit-autofill {
-  -webkit-text-fill-color: var(--dark);
-  box-shadow: inset 0 0 0 50px #f3fbf8;
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: inset 0 0 0 50px #f7f6ff;
 }
 
 .password-hint {
@@ -104,49 +104,32 @@
   font-size: .95rem;
 }
 
+
 .art-panel {
-  border-radius: 24px;
-  background:
-    radial-gradient(ellipse at 50% 44%, #13816c88, transparent 64%),
-    linear-gradient(145deg, #0c4843, #072e30);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
+  justify-content: flex-start;
+  background: #282065 url('/cloud.svg') center 25% / cover no-repeat;
+  border-radius: 26px;
+  padding: clamp(40px, 7vh, 90px) clamp(40px, 5vw, 100px);
   color: white;
-  padding: 40px 0;
-  overflow: hidden;
-  position: relative;
-}
-
-.art-panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(#a6ffdd38 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: linear-gradient(black 30%, transparent 90%);
-}
-
-.art-panel img {
-  width: min(100%, 76vh, 800px);
-  position: relative;
 }
 
 .art-panel h2 {
-  margin: 3vh 20px 12px;
-  font-size: clamp(1.7rem, 2.6vw, 2.8rem);
-  font-weight: 600;
+  font-size: clamp(2.1rem, min(3.75vw, 6.5vh), 4.2rem);
+  letter-spacing: -.05em;
+  max-width: 10em;
+  margin-bottom: 16px;
+  line-height: 1.12;
 }
 
 .art-panel p {
-  color: #b9dad4;
-  margin: 0 30px;
-  font-size: 1.05rem;
+  color: #f1edff;
+  max-width: 30em;
+  font-size: clamp(.98rem, 1.2vw, 1.22rem);
 }
 
-@media (max-width: 800px) {
+@media (max-width: 850px) {
   .auth-page {
     display: block;
     padding: 0;

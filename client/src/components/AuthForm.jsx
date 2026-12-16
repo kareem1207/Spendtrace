@@ -95,9 +95,8 @@ export default function AuthForm({ signingUp = false }) {
         </div>
       </section>
       <aside className="art-panel">
-        <img src="/cloud.svg" alt="" />
-        <h2>Cloud costs, in context.</h2>
-        <p>A shared view of cloud spending for your team.</p>
+        <h2>Where did your cloud spend go?</h2>
+        <p>Explore daily costs, set team budgets and trace spikes back to nearby deployments.</p>
       </aside>
     </main>
   )

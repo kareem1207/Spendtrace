@@ -1,4 +1,4 @@
-const Decimal = require('decimal.js');
+const Decimal = require('../utils/Decimal');
 const BillingImport = require('../models/BillingImport');
 const budgets = require('./budgets');
 const { detectSpikes } = require('./spikes');
@@ -57,7 +57,7 @@ async function report(workspace, filters) {
       byService.set(service, new Map());
     }
     add(byService.get(service), day, cost);
-    if (day < filters.start || day > filters.end) {
+    if ((filters.start && day < filters.start) || (filters.end && day > filters.end)) {
       continue;
     }
 

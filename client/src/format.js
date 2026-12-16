@@ -2,7 +2,7 @@ export function money(value, currency) {
   const format = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency,
-    maximumFractionDigits: value !== 0 && Math.abs(value) < 0.01 ? 6 : 2,
+    maximumFractionDigits: Math.abs(value) < 1 ? 6 : 2,
   })
   return format.format(value)
 }

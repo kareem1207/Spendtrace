@@ -1,4 +1,4 @@
-const Decimal = require('decimal.js');
+const Decimal = require('../utils/Decimal');
 
 const dayMs = 86400000;
 
@@ -18,7 +18,7 @@ function detectSpikes(byService, filters, deployments) {
   const spikes = [];
   for (const [service, days] of byService) {
     for (const [day, cost] of days) {
-      if (day < filters.start || day > filters.end) {
+      if ((filters.start && day < filters.start) || (filters.end && day > filters.end)) {
         continue;
       }
 
@@ -39,7 +39,7 @@ function detectSpikes(byService, filters, deployments) {
 
       const baseline = sum.div(count);
       const increase = cost.minus(baseline);
-      if (baseline.isNegative() || increase.lt(5) || cost.lt(baseline.times(1.5))) {
+      if (baseline.lt(0) || increase.lt(5) || cost.lt(baseline.times(1.5))) {
         continue;
       }
       spikes.push({

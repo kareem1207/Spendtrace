@@ -1,5 +1,5 @@
 const { parse, CsvError } = require('csv-parse/sync');
-const Decimal = require('decimal.js');
+const Decimal = require('../utils/Decimal');
 const { z } = require('zod');
 const AppError = require('../utils/AppError');
 
@@ -18,17 +18,23 @@ function headers(names) {
   return names;
 }
 
-function chargeDay(value, line) {
-  if (date.safeParse(value).success) {
-    return value;
+function parseTime(value, line, column) {
+  const schema = value.length === 10 ? date : timestamp;
+  const time = Date.parse(value);
+  if (!schema.safeParse(value).success || !Number.isFinite(time)) {
+    throw new AppError(400, 'Invalid ' + column + ' on row ' + line + '. Use an ISO date or timestamp with a time zone.');
   }
-  if (!timestamp.safeParse(value).success || !Number.isFinite(Date.parse(value))) {
-    throw new AppError(400, 'Row ' + line + ' needs an ISO date or timestamp with a time zone.');
-  }
-  return new Date(value).toISOString().slice(0, 10);
+  return time;
 }
 
 function readCharge(record, line, currency) {
+  const start = parseTime(record.ChargePeriodStart, line, 'ChargePeriodStart');
+  if (record.ChargePeriodEnd !== undefined) {
+    const end = parseTime(record.ChargePeriodEnd, line, 'ChargePeriodEnd');
+    if (end <= start) {
+      throw new AppError(400, 'ChargePeriodEnd must be after ChargePeriodStart on row ' + line + '.');
+    }
+  }
   if (record.BillingCurrency.toUpperCase() !== currency) {
     throw new AppError(400, 'Row ' + line + ' must use ' + currency + '. Currency conversion is unavailable.');
   }
@@ -49,7 +55,7 @@ function readCharge(record, line, currency) {
     throw new AppError(400, 'BilledCost outside the supported range on row ' + line + '.');
   }
   return {
-    day: chargeDay(record.ChargePeriodStart, line),
+    day: new Date(start).toISOString().slice(0, 10),
     service, provider, region, account,
     cost: amount.toString(),
   };
@@ -99,7 +105,7 @@ function parseFocus(buffer, currency) {
   if (!charges.length) {
     throw new AppError(400, 'The CSV contains no charges.');
   }
-  return { charges, rowCount: count, start, end, total: total.toString() };
+  return { charges, rowCount: count, start, end, total: total.toSignificantDigits(34).toString() };
 }
 
 module.exports = parseFocus;

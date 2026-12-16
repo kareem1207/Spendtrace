@@ -1,4 +1,4 @@
-const Decimal = require('decimal.js');
+const Decimal = require('../utils/Decimal');
 const Budget = require('../models/Budget');
 const AppError = require('../utils/AppError');
 

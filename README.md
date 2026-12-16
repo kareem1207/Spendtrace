@@ -22,7 +22,15 @@ Import a FOCUS billing CSV or try the development preview. Select a day on the s
 
 ## Screenshots
 
-_Placeholder for six screenshots captured with sample data._
+These views use a disposable local database and fictional team data. Select an image to view it at full size.
+
+| Login | Dashboard |
+| --- | --- |
+| [![Sign in with a demo account](docs/screenshots/login.png)](docs/screenshots/login.png) | [![Fourteen days of spending with two budget alerts](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) |
+| **Cost breakdown** | **Spike and matched deployment** |
+| [![Selected day's costs grouped by provider](docs/screenshots/cost-breakdown.png)](docs/screenshots/cost-breakdown.png) | [![Compute spike and a simulated production deployment](docs/screenshots/spike-deployment.png)](docs/screenshots/spike-deployment.png) |
+| **Budgets** | **Workspace members** |
+| [![Monthly limits for the workspace and Compute](docs/screenshots/budgets.png)](docs/screenshots/budgets.png) | [![Demo accounts with admin, finance and engineer roles](docs/screenshots/members.png)](docs/screenshots/members.png) |
 
 ## Role permissions
 

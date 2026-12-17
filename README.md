@@ -20,6 +20,10 @@ Import a FOCUS billing CSV or try the development preview. Select a day on the s
 | Currencies | Choose from 31 display currencies or use automatic selection by device time zone and browser region. Changes apply to your account across workspaces. |
 | Sample preview | Explore 14 days of charges, two budgets, sample members and simulated deployments. Try edits, uploads and filters without changing the live workspace. Available in development. |
 
+## Demo video
+
+Video: (link coming)
+
 ## Screenshots
 
 These views use a disposable local database and fictional team data. Select an image to view it at full size.

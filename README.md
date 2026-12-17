@@ -183,4 +183,4 @@ The API and browser suites start disposable local MongoDB instances. The first r
 
 ## AI development experience (Code0)
 
-I used Code0 for five read-only tasks covering spike detection, deployment matching, role checks, CSV validation and the login flow. Code0’s write mode failed on my Windows setup, so I used Codex for most of the implementation. See the [Code0 log](docs/CODE0_LOG.md) for the questions and findings.
+I used Code0 for five read-only tasks covering spike detection, deployment matching, role checks, CSV validation and the login flow. Code0’s write mode failed on my Windows setup, so I used Codex for most of the implementation. I checked each finding against the code and tests. The [Code0 log](docs/CODE0_LOG.md) records the questions, findings and verification results.

@@ -1,10 +1,12 @@
 # Spendtrace
 
+## Project description
+
 Spendtrace helps teams answer three questions about a cloud bill. What changed, how close are we to our monthly limit, and which deployments happened around the change?
 
 Import a FOCUS billing CSV or try the development preview. Select a day on the spending chart to see where the money went, then expand a service spike to compare it with successful GitHub deployments.
 
-## Features
+## Features and functionality
 
 | Area | What you can do |
 | --- | --- |
@@ -20,26 +22,7 @@ Import a FOCUS billing CSV or try the development preview. Select a day on the s
 | Currencies | Choose from 31 display currencies or use automatic selection by device time zone and browser region. Changes apply to your account across workspaces. |
 | Sample preview | Explore 14 days of charges, two budgets, sample members and simulated deployments. Try edits, uploads and filters without changing the live workspace. Available in development. |
 
-## Demo video
-
-Video: 
-
-https://github.com/user-attachments/assets/570e6ba6-6290-4680-adbc-b3bc57f49f56
-
-
-## Screenshots
-
-These views use a disposable local database and fictional team data. Select an image to view it at full size.
-
-| Login | Dashboard |
-| --- | --- |
-| [![Sign in with a demo account](docs/screenshots/login.png)](docs/screenshots/login.png) | [![Fourteen days of spending with two budget alerts](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) |
-| **Cost breakdown** | **Spike and matched deployment** |
-| [![Selected day's costs grouped by provider](docs/screenshots/cost-breakdown.png)](docs/screenshots/cost-breakdown.png) | [![Compute spike and a simulated production deployment](docs/screenshots/spike-deployment.png)](docs/screenshots/spike-deployment.png) |
-| **Budgets** | **Workspace members** |
-| [![Monthly limits for the workspace and Compute](docs/screenshots/budgets.png)](docs/screenshots/budgets.png) | [![Demo accounts with admin, finance and engineer roles](docs/screenshots/members.png)](docs/screenshots/members.png) |
-
-## Role permissions
+### Role permissions
 
 Roles apply separately in each workspace. The creator becomes its first admin.
 
@@ -55,7 +38,7 @@ Roles apply separately in each workspace. The creator becomes its first admin.
 
 The API checks membership on every workspace request. It returns 404 for a missing workspace or an outsider and 403 for a member without permission. A workspace must keep at least one admin.
 
-## Tech stack
+## Technologies used
 
 | Layer | Tools |
 | --- | --- |
@@ -65,7 +48,7 @@ The API checks membership on every workspace request. It returns 404 for a missi
 | Integrations | GitHub Deployments API and [Frankfurter](https://frankfurter.dev/) exchange rates |
 | Verification | Node.js test runner, Supertest, mongodb-memory-server-core, Playwright and Oxlint |
 
-## Architecture overview
+## Application architecture
 
 ```text
 React client (client/src)
@@ -82,7 +65,7 @@ Shared billing logic (server/shared) → used by both API and preview
 - **Reports.** The API parses and validates each file before saving its charges. The report builder calculates daily totals, dimension breakdowns, monthly budget status and service spikes. The preview reuses the same parser, schemas and calculations with temporary data.
 - **Preview isolation.** Sign-in and workspace membership still use the API. Sample billing changes, member edits, profile preferences and simulated GitHub activity stay in the tab. Exiting preview, refreshing, switching teams or returning to the directory discards those changes.
 
-## Setup
+## Setup and installation
 
 Use Node.js 24, npm and a MongoDB database. Run these commands from the repository root.
 
@@ -103,7 +86,7 @@ Create a root `.env` using the names in [.env.example](.env.example). Keep it ou
 | `PORT` | Optional API port, defaults to `5000` |
 | `VITE_API_URL` | Public API base including `/api`, usually `http://localhost:5000/api` |
 
-## How to run
+## How to run the application
 
 Start the API in one terminal. It connects to MongoDB before listening.
 
@@ -152,7 +135,7 @@ Use a comma-separated UTF-8 file under 5 MB with up to 25,000 data rows. Quoted 
 
 An admin can enter an owner/repository pair or GitHub HTTPS URL in **Deployments**. For a private repository, supply a token with permission to read deployments for that repository. Spendtrace uses it for the request and discards it. All workspace members can see the synced history. Use **Sync deployments** after a release. Unlinking clears the saved history.
 
-## How to run tests
+### Running tests
 
 Run from the repository root. The browser suite uses Microsoft Edge on Windows and Playwright Chromium on other platforms. If Chromium is missing, install it with `npm --prefix client exec -- playwright install chromium`.
 
@@ -164,6 +147,64 @@ npm --prefix client run build
 ```
 
 The API and browser suites start disposable local MongoDB instances. The first run may download a MongoDB binary. Playwright starts the client on loopback port 5188 and the API on 5088 with simulated GitHub and currency responses. Keep both ports free. The production client build goes to `client/dist`.
+
+## Screenshots and demonstration
+
+### Demo video
+
+Video:
+
+https://github.com/user-attachments/assets/570e6ba6-6290-4680-adbc-b3bc57f49f56
+
+### Screenshots
+
+These views use a disposable local database and fictional team data. Select an image to view it at full size.
+
+| Login | Dashboard |
+| --- | --- |
+| [![Sign in with a demo account](docs/screenshots/login.png)](docs/screenshots/login.png) | [![Fourteen days of spending with two budget alerts](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) |
+| **Cost breakdown** | **Spike and matched deployment** |
+| [![Selected day's costs grouped by provider](docs/screenshots/cost-breakdown.png)](docs/screenshots/cost-breakdown.png) | [![Compute spike and a simulated production deployment](docs/screenshots/spike-deployment.png)](docs/screenshots/spike-deployment.png) |
+| **Budgets** | **Workspace members** |
+| [![Monthly limits for the workspace and Compute](docs/screenshots/budgets.png)](docs/screenshots/budgets.png) | [![Demo accounts with admin, finance and engineer roles](docs/screenshots/members.png)](docs/screenshots/members.png) |
+
+## AI development experience (Code0)
+
+I used Code0 for five read-only tasks covering spike detection, deployment matching, role checks, CSV validation and the login flow. Code0’s write mode failed on my Windows setup, so I used Codex for most of the implementation. I checked each finding against the code and tests. The [Code0 log](docs/CODE0_LOG.md) records the questions, findings and verification results.
+
+## Code0 tasks
+
+### Spike detection
+
+- **How Code0 helped** — Explained the seven-day average and reproduced a false spike from a multi-day charge.
+- **What I verified** — I confirmed the minimum of three prior billed days and both thresholds, 50% and $5.
+- **Outcome** — The false $20 spike on Jan 4 is documented in a TODO test and under Known limitations.
+
+### Deployment matching
+
+- **How Code0 helped** — Traced how spikes match successful deployments on the same or previous UTC day.
+- **What I verified** — My test returned both matches and excluded records outside the window or without `succeededAt`.
+- **Outcome** — The timing suggests which deployments to investigate.
+
+### Role checks
+
+- **How Code0 helped** — Reviewed membership and role checks on all 11 workspace write routes.
+- **What I verified** — All 55 cases passed, including 404 for outsiders and 403 for members with the wrong role.
+- **Outcome** — I found no missing role checks. The regular suite covers only a subset of the 55 cases.
+
+### CSV validation
+
+- **How Code0 helped** — Traced CSV validation and suggested testing the 25,000-row limit.
+- **What I verified** — The API accepted 25,000 data rows (201) and rejected 25,001 (413).
+- **Outcome** — The server test suite now covers both sides of the 25,000-row limit.
+
+### Login flow
+
+- **How Code0 helped** — Traced password hashing, token creation, session restoration and expiry.
+- **What I verified** — I confirmed bcrypt cost 12, a seven-day HS256 token and the redirect to login after a 401.
+- **Outcome** — I can explain the login flow from the React form to a protected API request.
+
+Read the [full Code0 log](docs/CODE0_LOG.md).
 
 ## Known limitations
 
@@ -180,7 +221,3 @@ The API and browser suites start disposable local MongoDB instances. The first r
 - Forecast month-end spending from the daily average and warn teams early if the forecast exceeds their budget.
 - Filter by service and environment when matching deployments to cost spikes.
 - Split multi-day charges across the days they cover.
-
-## AI development experience (Code0)
-
-I used Code0 for five read-only tasks covering spike detection, deployment matching, role checks, CSV validation and the login flow. Code0’s write mode failed on my Windows setup, so I used Codex for most of the implementation. I checked each finding against the code and tests. The [Code0 log](docs/CODE0_LOG.md) records the questions, findings and verification results.

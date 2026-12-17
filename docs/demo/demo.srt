@@ -1,0 +1,67 @@
+1
+00:00:00,000 --> 00:00:06,000
+Sign in with a demo account
+
+2
+00:00:06,000 --> 00:00:11,000
+Open Orbit Cloud with 14 days of sample billing data
+
+3
+00:00:11,000 --> 00:00:17,000
+Compare total spend, the daily average and the peak day
+
+4
+00:00:17,000 --> 00:00:23,000
+Orange bars mark days with a cost spike
+
+5
+00:00:23,000 --> 00:00:33,000
+Narrow the report to the last seven billed days
+
+6
+00:00:33,000 --> 00:00:40,000
+Select the $365 peak to see what each service cost that day
+
+7
+00:00:40,000 --> 00:00:46,000
+Group the same day’s charges by cloud provider
+
+8
+00:00:46,000 --> 00:00:51,000
+Import a FOCUS billing CSV
+
+9
+00:00:51,000 --> 00:00:56,000
+Check the file’s dates, row count and total in import history
+
+10
+00:00:56,000 --> 00:01:01,000
+Set monthly limits for a workspace or an individual service
+
+11
+00:01:01,000 --> 00:01:08,000
+Both budgets have crossed their warning thresholds
+
+12
+00:01:08,000 --> 00:01:15,000
+Follow the spike count back to the affected services
+
+13
+00:01:15,000 --> 00:01:21,000
+Compute rose from a $93 daily average to $239
+
+14
+00:01:21,000 --> 00:01:28,000
+The matching GitHub deployment succeeded the previous UTC day
+
+15
+00:01:28,000 --> 00:01:33,000
+Admins manage workspace members and their roles
+
+16
+00:01:33,000 --> 00:01:39,000
+Finance can edit budgets while engineers have read-only access
+
+17
+00:01:39,000 --> 00:01:45,000
+Log out of Spendtrace

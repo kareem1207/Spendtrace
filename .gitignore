@@ -22,3 +22,8 @@ blob-report/
 .tmp/
 tmp/
 test-tmp/
+
+# Local demo exports and Playwright recordings
+docs/demo/*.mp4
+docs/demo/*.webm
+docs/demo/raw/

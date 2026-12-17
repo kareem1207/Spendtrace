@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520"
+     role="img" aria-labelledby="title description">
+  <title id="title">Spendtrace application architecture</title>
+  <desc id="description">The React client uses Axios to call the Express API. The API stores workspace data in MongoDB and retrieves deployments from GitHub and exchange rates from Frankfurter. The development preview keeps sample data in the browser. The preview and API import the same billing code.</desc>
+  <defs>
+    <style>
+      text { font: 18px "Segoe UI", Arial, sans-serif; fill: #454e6c }
+      .heading { font-size: 15px; font-weight: 700; letter-spacing: 2px; fill: #596381 }
+      .name { font-size: 23px; font-weight: 700; fill: #1e203c }
+      .path { font: 16px Consolas, monospace; fill: #535e80 }
+      .label { font-size: 16px; font-weight: 600; fill: #4c5774 }
+      .box { fill: #fff; stroke: #d4d9eb; stroke-width: 1.5 }
+      .icon { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+      .flow { fill: none; stroke: #657493; stroke-width: 2.5; marker-end: url(#arrow) }
+      .import { stroke: #6855cf; stroke-dasharray: 6 5; marker-end: url(#purple) }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#657493"/>
+    </marker>
+    <marker id="purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#6855cf"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="520" rx="20" fill="#f6f7fc"/>
+  <text class="heading" x="30" y="39">BROWSER</text>
+  <text class="heading" x="434" y="39">APPLICATION SERVER</text>
+  <text class="heading" x="800" y="39">DATA &amp; INTEGRATIONS</text>
+
+  <!-- Requests, responses and server dependencies -->
+  <path class="flow" d="M322 118H430"/>
+  <path class="flow" d="M434 148H326"/>
+  <text class="label" x="378" y="105" text-anchor="middle">Axios</text>
+  <text class="label" x="378" y="173" text-anchor="middle">JSON</text>
+  <path class="flow" d="M176 206V252"/>
+  <path class="flow" d="M726 122H796"/>
+  <path class="flow" d="M726 276H796"/>
+  <path class="flow" d="M763 276V420Q763 430 773 430H796"/>
+  <circle cx="763" cy="276" r="4" fill="#657493"/>
+  <path class="flow import" d="M176 342V388"/>
+  <path class="flow import" d="M580 342V388"/>
+  <text class="label" x="189" y="372">imports</text>
+  <text class="label" x="593" y="372">imports</text>
+
+  <!-- Browser -->
+  <rect class="box" x="30" y="60" width="292" height="146" rx="15"/>
+  <rect x="52" y="81" width="48" height="48" rx="13" fill="#5748e7"/>
+  <g class="icon" stroke="white">
+    <rect x="62" y="93" width="28" height="24" rx="3"/>
+    <path d="M62 100H90M68 112V109M76 112V105M84 112V107"/>
+  </g>
+  <text class="name" x="115" y="101">React client</text>
+  <text class="path" x="115" y="125">client/src</text>
+  <text x="52" y="160">Auth, workspace and</text>
+  <text x="52" y="184">currency contexts</text>
+
+  <rect class="box" x="30" y="256" width="292" height="86" rx="15"/>
+  <path class="icon" stroke="#5748e7" d="M53 275H65M56 275V283L49 295Q47 299 52 299H66Q71 299 69 295L62 283V275M53 290H65"/>
+  <text x="80" y="295" style="font-size:20px;font-weight:700;fill:#1e203c">Development preview</text>
+  <text x="52" y="323">Sample data stays in this tab</text>
+
+  <!-- API -->
+  <rect class="box" x="434" y="60" width="292" height="282" rx="15"/>
+  <rect x="456" y="81" width="48" height="48" rx="13" fill="#306dce"/>
+  <g class="icon" stroke="white">
+    <rect x="466" y="92" width="28" height="10" rx="2"/>
+    <rect x="466" y="108" width="28" height="10" rx="2"/>
+    <path d="M471 97H474M471 113H474"/>
+  </g>
+  <text class="name" x="519" y="101">Express API</text>
+  <text class="path" x="519" y="125">server/src</text>
+  <path d="M456 149H704" stroke="#d4d9eb"/>
+  <g class="icon" stroke="#306dce">
+    <path d="M466 169 476 173V180Q476 187 466 192Q456 187 456 180V173ZM462 180 465 183 471 177"/>
+    <path d="M456 224 459 227 464 221M468 224H477M456 235 459 238 464 232M468 235H477"/>
+    <path d="M462 272 455 279 462 286M471 272 478 279 471 286M468 269 465 289"/>
+  </g>
+  <text x="490" y="187">JWT and role checks</text>
+  <text x="490" y="236">Request validation</text>
+  <text x="490" y="285">Controllers and services</text>
+
+  <!-- Modules imported by both execution paths -->
+  <rect x="30" y="392" width="696" height="100" rx="15" fill="#eeebff" stroke="#c8bff8" stroke-width="1.5"/>
+  <path class="icon" stroke="#5748e7" d="M52 423 66 416 80 423 66 430ZM52 430 66 437 80 430M52 437 66 444 80 437"/>
+  <text class="name" x="94" y="437">Shared billing logic</text>
+  <text class="path" x="704" y="436" text-anchor="end">server/shared</text>
+  <text x="52" y="471">FOCUS CSV parsing · Validation · Reports · Budgets · Spike detection</text>
+
+  <!-- Storage and external APIs -->
+  <rect class="box" x="800" y="60" width="270" height="124" rx="15"/>
+  <g class="icon" stroke="#138064">
+    <ellipse cx="835" cy="87" rx="13" ry="5"/>
+    <path d="M822 87V106C822 113 848 113 848 106V87M822 96C822 103 848 103 848 96"/>
+  </g>
+  <text class="name" x="861" y="105">MongoDB</text>
+  <text x="822" y="137">Mongoose models for</text>
+  <text x="822" y="161">users and workspace data</text>
+
+  <rect class="box" x="800" y="214" width="270" height="124" rx="15"/>
+  <g class="icon" stroke="#393f5f">
+    <circle cx="826" cy="239" r="4"/><circle cx="844" cy="239" r="4"/><circle cx="826" cy="262" r="4"/>
+    <path d="M826 243V258M844 243Q844 251 835 251T826 258"/>
+  </g>
+  <text class="name" x="861" y="259">GitHub API</text>
+  <text x="822" y="291">Deployment history</text>
+  <text x="822" y="315">and success timestamps</text>
+
+  <rect class="box" x="800" y="368" width="270" height="124" rx="15"/>
+  <path class="icon" stroke="#b65a21" d="M822 396H848L841 389M848 407H822L829 414"/>
+  <text class="name" x="861" y="413">Frankfurter</text>
+  <text x="822" y="445">Daily exchange rates</text>
+  <text x="822" y="469">for display currencies</text>
+</svg>

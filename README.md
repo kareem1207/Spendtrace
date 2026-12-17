@@ -50,15 +50,7 @@ The API checks membership on every workspace request. It returns 404 for a missi
 
 ## Application architecture
 
-```text
-React client (client/src)
-  ├─ Auth, workspace and currency contexts
-  ├─ Axios requests → Express API (server/src) → MongoDB
-  │                     └─ GitHub deployments and exchange rates
-  └─ Development preview → temporary data in the browser
-
-Shared billing logic (server/shared) → used by both API and preview
-```
+![The React client calls the Express API, which accesses MongoDB, GitHub deployments and Frankfurter exchange rates. The in-browser preview and the API share billing logic.](docs/architecture.svg)
 
 - **Identity and access.** The server hashes passwords with bcryptjs and issues seven-day tokens. The client stores the token in local storage, restores the user through `GET /api/auth/me` and sends the token as a Bearer credential. A 401 clears the session.
 - **Request handling.** Express routes apply validation and access checks. Controllers call services that handle workspace membership, imports, reporting and external requests. Mongoose models store users and workspace data.
@@ -151,8 +143,6 @@ The API and browser suites start disposable local MongoDB instances. The first r
 ## Screenshots and demonstration
 
 ### Demo video
-
-Video:
 
 https://github.com/user-attachments/assets/570e6ba6-6290-4680-adbc-b3bc57f49f56
 

@@ -22,7 +22,10 @@ Import a FOCUS billing CSV or try the development preview. Select a day on the s
 
 ## Demo video
 
-Video: (link coming)
+Video: 
+
+https://github.com/user-attachments/assets/570e6ba6-6290-4680-adbc-b3bc57f49f56
+
 
 ## Screenshots
 

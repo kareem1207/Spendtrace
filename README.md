@@ -172,6 +172,12 @@ The API and browser suites start disposable local MongoDB instances. The first r
 - **Sessions.** Spendtrace has no refresh token, so users must log in again after seven days.
 - **Preview.** The production build excludes the sample data controls and fixtures.
 
+## Future work
+
+- Forecast month-end spending from the daily average and warn teams early if the forecast exceeds their budget.
+- Filter by service and environment when matching deployments to cost spikes.
+- Split multi-day charges across the days they cover.
+
 ## AI development experience (Code0)
 
 I used Code0 for five read-only tasks covering spike detection, deployment matching, role checks, CSV validation and the login flow. Code0’s write mode failed on my Windows setup, so I used Codex for most of the implementation. See the [Code0 log](docs/CODE0_LOG.md) for the questions and findings.

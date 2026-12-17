@@ -162,12 +162,14 @@ npm --prefix client run build
 
 The API and browser suites start disposable local MongoDB instances. The first run may download a MongoDB binary. Playwright starts the client on loopback port 5188 and the API on 5088 with simulated GitHub and currency responses. Keep both ports free. The production client build goes to `client/dist`.
 
-## Current limitations
+## Known limitations
 
-- **Imports.** The importer supports the FOCUS subset listed above. Distinct files add their charges together. Overlapping exports can double-count costs even though byte-identical duplicates are rejected.
+- **Imports.** The importer supports the FOCUS subset listed above. The duplicate check compares raw file bytes, so changing line endings can let the same charges through twice. Overlapping exports can also double-count costs.
+- **Multi-day charges.** Spendtrace counts the full cost on the UTC start date, which can create a false spike.
 - **Currency.** Imports and saved budget limits use USD. A budget entered in another currency is converted to USD and rounded to cents. Displayed values use the latest available daily rate, including for older charges. If the rate is unavailable or too old, the app shows USD with a warning.
 - **Alerts and spikes.** Alerts appear in the app when reports load. There are no email notifications. A spike needs at least three billed days in the previous seven UTC days and an increase of both 50% and $5 or more over the average. Missing days are excluded and negative baselines are skipped.
-- **Deployment history.** Sync is manual. It checks the latest 20 deployments and up to 100 statuses per deployment, keeping up to 200 deployments. GitHub deployment records are required. Timing alone cannot establish the cause of a spike.
+- **Deployment history.** Sync is manual. It checks the latest 20 deployments and up to 100 statuses per deployment, keeping up to 200 deployments. GitHub deployment records are required. Spike matching does not filter deployments by service or environment. Timing alone cannot establish the cause of a spike.
+- **Sessions.** Spendtrace has no refresh token, so users must log in again after seven days.
 - **Preview.** The production build excludes the sample data controls and fixtures.
 
 ## AI development experience (Code0)

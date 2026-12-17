@@ -68,6 +68,16 @@ test('invalid uploads leave no partial charges', async () => {
   assert.deepEqual(list.body.imports, []);
 });
 
+test('accepts 25,000 CSV rows and rejects 25,001 with 413', async () => {
+  const row = '\n2026-01-01,Compute,1,USD,AWS,West,1';
+  const csv = header + row.repeat(25000);
+  const accepted = await upload(admin, csv).expect(201);
+  assert.equal(accepted.body.item.rowCount, 25000);
+  const rejected = await upload(admin, csv + row).expect(413);
+  assert.match(rejected.body.error.message, /25,000 rows/);
+  await admin('delete', '/billing/imports/' + accepted.body.item.id).expect(204);
+});
+
 test('access is checked before parsing uploads', async () => {
   await upload(engineer, example).expect(403);
   await upload(outsider, example).expect(404);
